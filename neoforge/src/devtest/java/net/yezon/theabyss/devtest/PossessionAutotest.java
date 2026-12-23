@@ -49,6 +49,17 @@ final class PossessionAutotest {
             command.accept("item replace entity @s weapon.mainhand with theabyss:ring_of_possession");
             fillSomnium();
         }, 40);
+        add.add("use external living camera", () -> {
+            List<Cow> cows = mc.level.getEntitiesOfClass(Cow.class, mc.player.getBoundingBox().inflate(32));
+            check("external camera available", !cows.isEmpty());
+            if (!cows.isEmpty()) {
+                mc.setCameraEntity(cows.getFirst());
+            }
+        }, 5);
+        add.add("check external camera", () -> {
+            check("unpossessed living camera preserved", mc.getCameraEntity() instanceof Cow);
+            mc.setCameraEntity(mc.player);
+        }, 5);
         add.add("possess skeleton", () -> {
             manaBefore = 100.0;
             aimAndUse(mc);
