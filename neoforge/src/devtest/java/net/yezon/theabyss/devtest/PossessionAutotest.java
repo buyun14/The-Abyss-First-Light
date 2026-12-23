@@ -44,7 +44,6 @@ final class PossessionAutotest {
         add.add("possession goto arena", () -> command.accept("execute in theabyss:the_abyss run tp @s 0 150 -9 0 0"), 100);
         add.add("possession mobs", () -> {
             command.accept("kill @e[type=!minecraft:player,type=!minecraft:mannequin,distance=..40]");
-            command.accept("summon minecraft:skeleton 0 150 -2");
             command.accept("summon minecraft:cow 0 150 9 {NoAI:1b,PersistenceRequired:1b}");
             command.accept("item replace entity @s weapon.mainhand with theabyss:ring_of_possession");
             fillSomnium();
@@ -59,6 +58,7 @@ final class PossessionAutotest {
         add.add("check external camera", () -> {
             check("unpossessed living camera preserved", mc.getCameraEntity() instanceof Cow);
             mc.setCameraEntity(mc.player);
+            command.accept("summon minecraft:skeleton 0 150 -2");
         }, 5);
         add.add("possess skeleton", () -> {
             manaBefore = 100.0;
