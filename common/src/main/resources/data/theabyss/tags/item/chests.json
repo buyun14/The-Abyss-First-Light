@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "theabyss:blaru_chest",
+    "theabyss:nightgrove_chest",
+    "theabyss:bog_chest",
+    "theabyss:sal_chest",
+    "theabyss:slimed_chest",
+    "theabyss:frozen_chest",
+    "theabyss:rena_chest",
+    "theabyss:luna_chest",
+    "theabyss:vigilant_chest"
+  ]
+}
