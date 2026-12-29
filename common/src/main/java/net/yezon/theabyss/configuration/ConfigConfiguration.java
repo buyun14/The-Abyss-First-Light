@@ -4,6 +4,13 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ConfigConfiguration {
+    public enum DifficultyScope {
+        ALL_ABYSS,
+        ABYSS_MOBS_ONLY,
+        ABYSS_DIMENSIONS_ONLY,
+        ABYSS_MOBS_IN_ABYSS_DIMENSIONS
+    }
+
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.ConfigValue<Double> SOMNIUM_XPOS;
@@ -24,6 +31,7 @@ public class ConfigConfiguration {
     public static final ModConfigSpec.IntValue MOB_DAMAGE;
     public static final ModConfigSpec.IntValue MOB_SPAWN_RATE;
     public static final ModConfigSpec.IntValue MINI_BOSS_SPAWN_RATE;
+    public static final ModConfigSpec.EnumValue<DifficultyScope> DIFFICULTY_SCOPE;
     public static final ModConfigSpec.ConfigValue<Boolean> MINECRAFT_LIKE_SKY;
     public static final ModConfigSpec.ConfigValue<Boolean> COLORED_LIGHT_ENGINE;
     public static final ModConfigSpec.ConfigValue<Boolean> IMMERSIVE_MAGIC;
@@ -133,6 +141,14 @@ public class ConfigConfiguration {
             .defineInRange("MobSpawnRate", 100, 0, 100);
         MINI_BOSS_SPAWN_RATE = BUILDER.comment("Natural spawns of the mini bosses The Roka, Elder and Crystal Golem in percent. 100 = original. Suggestion: Normal and Easy 75.")
             .defineInRange("MiniBossSpawnRate", 100, 0, 100);
+        DIFFICULTY_SCOPE = BUILDER.comment(
+            "Which hostile mobs are scaled by MobHealth, MobDamage and MobSpawnRate.",
+            "ALL_ABYSS = Abyss mobs anywhere or any hostile mob in Abyss dimensions (default, original behavior);",
+            "ABYSS_MOBS_ONLY = only Abyss mobs (safe for third-party mobs in Abyss dimensions);",
+            "ABYSS_DIMENSIONS_ONLY = only hostile mobs inside Abyss dimensions;",
+            "ABYSS_MOBS_IN_ABYSS_DIMENSIONS = only Abyss mobs inside Abyss dimensions.",
+            "Entities in tag #theabyss:difficulty_immune are always excluded."
+        ).defineEnum("DifficultyScope", DifficultyScope.ALL_ABYSS);
         BUILDER.pop();
         BUILDER.push("Story");
         ENABLE_LORES = BUILDER.comment("The Chronicles of the guide book: pages are noted in the book after events in the game.")
@@ -253,5 +269,13 @@ public class ConfigConfiguration {
 
     public static float crystalCutterSuccessChance(int percent) {
         return Mth.clamp(percent, 1, 100) / 100.0F;
+    }
+
+    public static DifficultyScope difficultyScope() {
+        try {
+            return DIFFICULTY_SCOPE.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return DifficultyScope.ALL_ABYSS;
+        }
     }
 }

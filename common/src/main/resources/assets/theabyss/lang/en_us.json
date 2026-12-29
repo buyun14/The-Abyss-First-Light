@@ -701,6 +701,8 @@
   "theabyss.configuration.MobSpawnRate.tooltip": "Natural spawns of hostile Abyss creatures. 100 = original. Suggestion: Normal 75, Easy 65",
   "theabyss.configuration.MiniBossSpawnRate": "Mini boss spawn rate (%)",
   "theabyss.configuration.MiniBossSpawnRate.tooltip": "Natural spawns of The Roka, Elder and Crystal Golem. 100 = original. Suggestion: Normal and Easy 75",
+  "theabyss.configuration.DifficultyScope": "Difficulty scope",
+  "theabyss.configuration.DifficultyScope.tooltip": "Which hostile mobs are scaled by Abyss difficulty (ALL_ABYSS, ABYSS_MOBS_ONLY, ABYSS_DIMENSIONS_ONLY, ABYSS_MOBS_IN_ABYSS_DIMENSIONS). Tag #theabyss:difficulty_immune always excludes mobs",
   "theabyss.configuration.Story": "Story",
   "theabyss.configuration.Story.button": "Story",
   "theabyss.configuration.Story.tooltip": "Lore and story settings",

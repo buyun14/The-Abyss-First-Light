@@ -701,6 +701,8 @@
   "theabyss.configuration.MobSpawnRate.tooltip": "深渊敌对生物的自然生成。100 = 原版。建议：普通 75，简单 65",
   "theabyss.configuration.MiniBossSpawnRate": "小首领生成率（%）",
   "theabyss.configuration.MiniBossSpawnRate.tooltip": "罗卡、长老与水晶傀儡的自然生成。100 = 原版。建议：普通与简单 75",
+  "theabyss.configuration.DifficultyScope": "难度作用范围",
+  "theabyss.configuration.DifficultyScope.tooltip": "受深渊难度缩放影响的敌对生物范围（ALL_ABYSS / ABYSS_MOBS_ONLY / ABYSS_DIMENSIONS_ONLY / ABYSS_MOBS_IN_ABYSS_DIMENSIONS）；标签 #theabyss:difficulty_immune 中的实体始终排除",
   "theabyss.configuration.Story": "故事",
   "theabyss.configuration.Story.button": "故事",
   "theabyss.configuration.Story.tooltip": "传说与剧情设置",
