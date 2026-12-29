@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.yezon.theabyss.configuration.ConfigConfiguration;
 import net.yezon.theabyss.init.TheabyssModBlockEntities;
 import net.yezon.theabyss.jei_recipes.CrystalCutterRecipeTypeRecipe;
 import net.yezon.theabyss.network.TheabyssModVariables;
@@ -52,12 +53,12 @@ public class CrystalCutterBlockEntity extends StationMachineBlockEntity {
 
     @Override
     public int duration() {
-        return DURATION;
+        return ConfigConfiguration.crystalCutterDuration();
     }
 
     @Override
     public boolean isInput(ItemStack stack) {
-        return CrystalResearch.of(stack) != null;
+        return CrystalResearch.of(stack) != null || StationRecipes.isCutterInput(this.level, stack);
     }
 
     @Override
@@ -87,7 +88,7 @@ public class CrystalCutterBlockEntity extends StationMachineBlockEntity {
 
     @Override
     protected ItemStack finish(ServerLevel level, ItemStack result) {
-        return level.getRandom().nextFloat() < CHANCE ? result.copy() : ItemStack.EMPTY;
+        return level.getRandom().nextFloat() < ConfigConfiguration.crystalCutterSuccessChance() ? result.copy() : ItemStack.EMPTY;
     }
 
     @Override

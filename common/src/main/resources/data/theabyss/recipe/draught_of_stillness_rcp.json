@@ -5,8 +5,8 @@
     "theabyss:node_shard",
     "theabyss:frost_crystal_shard",
     "theabyss:node_shard",
-    "theabyss:somnium",
-    "theabyss:loran_energy"
+    "#theabyss:is_somnium_fuel",
+    "#theabyss:is_loran_energy"
   ],
   "output": {
     "id": "theabyss:draught_of_stillness",

@@ -1,8 +1,8 @@
 {
   "type": "theabyss:crystal_cutter_recipe_type",
   "ingredients": [
-    "theabyss:ender_crystal_ore",
-    "theabyss:loran_energy"
+    "#theabyss:crystal_research/ender",
+    "#theabyss:is_loran_energy"
   ],
   "output": {
     "id": "theabyss:ender_crystal_shard",

@@ -5,8 +5,8 @@
     "theabyss:node_shard",
     "theabyss:infected_slime",
     "theabyss:node_shard",
-    "theabyss:somnium",
-    "theabyss:loran_energy"
+    "#theabyss:is_somnium_fuel",
+    "#theabyss:is_loran_energy"
   ],
   "output": {
     "id": "theabyss:ring_restoration_oil",

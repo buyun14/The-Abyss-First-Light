@@ -3,28 +3,38 @@ package net.yezon.theabyss.station;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.yezon.theabyss.init.TheabyssModBlocks;
+import net.yezon.theabyss.TheabyssMod;
 import net.yezon.theabyss.network.TheabyssModVariables.PlayerVariables;
 
 public final class CrystalResearch {
-    public record Crystal(String id, Supplier<Item> ore, Function<PlayerVariables, Boolean> known, BiConsumer<PlayerVariables, Boolean> set) {
+    public static final TagKey<Item> CRYSTAL_ORES_TAG = TagKey.create(
+        Registries.ITEM, Identifier.fromNamespaceAndPath(TheabyssMod.MODID, "crystal_ores")
+    );
+
+    public record Crystal(String id, TagKey<Item> tag, Function<PlayerVariables, Boolean> known, BiConsumer<PlayerVariables, Boolean> set) {
         public boolean is(ItemStack stack) {
-            return !stack.isEmpty() && stack.is(this.ore.get());
+            return !stack.isEmpty() && stack.is(this.tag);
         }
     }
 
+    private static TagKey<Item> researchTag(String id) {
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(TheabyssMod.MODID, "crystal_research/" + id));
+    }
+
     public static final List<Crystal> ALL = List.of(
-        new Crystal("crimson", () -> TheabyssModBlocks.CRIMSON_CRYSTAL_ORE.get().asItem(), v -> v.CrimsonCrystalResearch, (v, b) -> v.CrimsonCrystalResearch = b),
-        new Crystal("warped", () -> TheabyssModBlocks.WARPED_CRYSTAL_ORE.get().asItem(), v -> v.WarpedCrystalResearch, (v, b) -> v.WarpedCrystalResearch = b),
-        new Crystal("frost", () -> TheabyssModBlocks.FROST_CRYSTAL_ORE.get().asItem(), v -> v.FrostCrystalResearch, (v, b) -> v.FrostCrystalResearch = b),
-        new Crystal("abyss", () -> TheabyssModBlocks.ABYSS_CRYSTAL_ORE.get().asItem(), v -> v.AbyssCrystalResearch, (v, b) -> v.AbyssCrystalResearch = b),
-        new Crystal("hollow", () -> TheabyssModBlocks.HOLLOW_CRYSTAL_ORE.get().asItem(), v -> v.HollowCrystalResearch, (v, b) -> v.HollowCrystalResearch = b),
-        new Crystal("ender", () -> TheabyssModBlocks.ENDER_CRYSTAL_ORE.get().asItem(), v -> v.EnderCrystalResearch, (v, b) -> v.EnderCrystalResearch = b),
-        new Crystal("caverna", () -> TheabyssModBlocks.CAVERNA_CRYSTAL_ORE.get().asItem(), v -> v.CavernaCrystalResearch, (v, b) -> v.CavernaCrystalResearch = b),
-        new Crystal("aurel", () -> TheabyssModBlocks.AUREL_CRYSTAL_ORE.get().asItem(), v -> v.AurelCrystalResearch, (v, b) -> v.AurelCrystalResearch = b)
+        new Crystal("crimson", researchTag("crimson"), v -> v.CrimsonCrystalResearch, (v, b) -> v.CrimsonCrystalResearch = b),
+        new Crystal("warped", researchTag("warped"), v -> v.WarpedCrystalResearch, (v, b) -> v.WarpedCrystalResearch = b),
+        new Crystal("frost", researchTag("frost"), v -> v.FrostCrystalResearch, (v, b) -> v.FrostCrystalResearch = b),
+        new Crystal("abyss", researchTag("abyss"), v -> v.AbyssCrystalResearch, (v, b) -> v.AbyssCrystalResearch = b),
+        new Crystal("hollow", researchTag("hollow"), v -> v.HollowCrystalResearch, (v, b) -> v.HollowCrystalResearch = b),
+        new Crystal("ender", researchTag("ender"), v -> v.EnderCrystalResearch, (v, b) -> v.EnderCrystalResearch = b),
+        new Crystal("caverna", researchTag("caverna"), v -> v.CavernaCrystalResearch, (v, b) -> v.CavernaCrystalResearch = b),
+        new Crystal("aurel", researchTag("aurel"), v -> v.AurelCrystalResearch, (v, b) -> v.AurelCrystalResearch = b)
     );
 
     private CrystalResearch() {

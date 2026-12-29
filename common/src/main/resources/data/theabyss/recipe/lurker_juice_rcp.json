@@ -5,8 +5,8 @@
     "theabyss:lurker_sobber",
     "theabyss:lurker_sobber",
     "theabyss:lurker_sobber",
-    "theabyss:somnium",
-    "theabyss:loran_energy"
+    "#theabyss:is_somnium_fuel",
+    "#theabyss:is_loran_energy"
   ],
   "output": {
     "id": "theabyss:lurker_juice",

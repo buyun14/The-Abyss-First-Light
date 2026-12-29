@@ -5,8 +5,8 @@
     "theabyss:roka_horn",
     "theabyss:soul_heart",
     "theabyss:roka_horn",
-    "theabyss:somnium",
-    "theabyss:loran_energy"
+    "#theabyss:is_somnium_fuel",
+    "#theabyss:is_loran_energy"
   ],
   "output": {
     "id": "theabyss:shared_heart",

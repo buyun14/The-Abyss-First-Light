@@ -5,8 +5,8 @@
     "theabyss:node_shard",
     "theabyss:phantom_soul_item",
     "theabyss:soul_heart",
-    "theabyss:somnium",
-    "theabyss:loran_energy"
+    "#theabyss:is_somnium_fuel",
+    "#theabyss:is_loran_energy"
   ],
   "output": {
     "id": "theabyss:somnium_upgrade",

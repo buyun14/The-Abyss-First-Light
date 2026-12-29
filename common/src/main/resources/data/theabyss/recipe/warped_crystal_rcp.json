@@ -1,8 +1,8 @@
 {
   "type": "theabyss:crystal_cutter_recipe_type",
   "ingredients": [
-    "theabyss:warped_crystal_ore",
-    "theabyss:loran_energy"
+    "#theabyss:crystal_research/warped",
+    "#theabyss:is_loran_energy"
   ],
   "output": {
     "id": "theabyss:warped_crystal_shard",

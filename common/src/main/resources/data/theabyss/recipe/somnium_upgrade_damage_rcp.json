@@ -5,8 +5,8 @@
     "theabyss:elder_eye",
     "theabyss:crystal_hand",
     "theabyss:creeper_dust",
-    "theabyss:somnium",
-    "theabyss:loran_energy"
+    "#theabyss:is_somnium_fuel",
+    "#theabyss:is_loran_energy"
   ],
   "output": {
     "id": "theabyss:somnium_damage_upragde",

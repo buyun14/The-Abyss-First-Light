@@ -42,6 +42,8 @@ public class ConfigConfiguration {
     public static final ModConfigSpec.IntValue ABYSS_LIGHTNESS;
     public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_LORES;
     public static final ModConfigSpec.ConfigValue<Boolean> ENABLE_STORY;
+    public static final ModConfigSpec.IntValue CRYSTAL_CUTTER_DURATION;
+    public static final ModConfigSpec.IntValue CRYSTAL_CUTTER_SUCCESS_CHANCE;
 
     static {
         BUILDER.push("SomniumBar");
@@ -146,6 +148,12 @@ public class ConfigConfiguration {
         RESONANT_LIKE_AUDIO = BUILDER.comment("A finisher sound only you hear when a ring kills a mob (one sound even if several die at once).")
             .define("ResonantLikeAudio", true);
         BUILDER.pop();
+        BUILDER.push("Stations");
+        CRYSTAL_CUTTER_DURATION = BUILDER.comment("Server rule: ticks required for the Crystal Cutter to process one item (20 ticks = 1 second). Default: 40.")
+            .defineInRange("CrystalCutterDuration", 40, 1, 1200);
+        CRYSTAL_CUTTER_SUCCESS_CHANCE = BUILDER.comment("Server rule: chance in percent (1-100) for the Crystal Cutter to yield a crystal shard on completion. Default: 30.")
+            .defineInRange("CrystalCutterSuccessChance", 30, 1, 100);
+        BUILDER.pop();
         SPEC = BUILDER.build();
     }
 
@@ -225,5 +233,25 @@ public class ConfigConfiguration {
             return 0.2 + 0.8 * (g / 15.0);
         }
         return 1.0 + (g - 15.0) / 15.0;
+    }
+
+    public static int crystalCutterDuration() {
+        try {
+            return Mth.clamp(CRYSTAL_CUTTER_DURATION.get(), 1, 1200);
+        } catch (IllegalStateException notLoadedYet) {
+            return 40;
+        }
+    }
+
+    public static float crystalCutterSuccessChance() {
+        try {
+            return crystalCutterSuccessChance(CRYSTAL_CUTTER_SUCCESS_CHANCE.get());
+        } catch (IllegalStateException notLoadedYet) {
+            return 0.3F;
+        }
+    }
+
+    public static float crystalCutterSuccessChance(int percent) {
+        return Mth.clamp(percent, 1, 100) / 100.0F;
     }
 }

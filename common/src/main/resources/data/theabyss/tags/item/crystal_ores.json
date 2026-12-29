@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#theabyss:crystal_research/crimson",
+    "#theabyss:crystal_research/warped",
+    "#theabyss:crystal_research/frost",
+    "#theabyss:crystal_research/abyss",
+    "#theabyss:crystal_research/hollow",
+    "#theabyss:crystal_research/ender",
+    "#theabyss:crystal_research/caverna",
+    "#theabyss:crystal_research/aurel"
+  ]
+}
