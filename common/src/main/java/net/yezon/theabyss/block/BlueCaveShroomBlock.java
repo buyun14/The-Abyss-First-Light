@@ -1,7 +1,5 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -19,7 +17,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour.OffsetType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yezon.theabyss.events.CaveMossGenEvents;
 import net.yezon.theabyss.init.TheabyssModBlocks;
 
@@ -46,11 +43,6 @@ public class BlueCaveShroomBlock extends FlowerBlock implements HoverTextBlock {
         tooltip.accept(Component.translatable("tooltip.theabyss.plant_blinds"));
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        List<ItemStack> dropsOriginal = super.getDrops(state, builder);
-        return !dropsOriginal.isEmpty() ? dropsOriginal : Collections.singletonList(new ItemStack(this));
-    }
 
     @Override
     protected boolean mayPlaceOn(BlockState groundState, BlockGetter worldIn, BlockPos pos) {

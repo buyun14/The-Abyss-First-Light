@@ -1,7 +1,5 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.network.chat.Component;
@@ -18,7 +16,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
-import net.minecraft.world.level.storage.loot.LootParams;
 
 public class UnstableObsidianBlock extends Block implements HoverTextBlock {
     public static final EnumProperty<Axis> AXIS = BlockStateProperties.AXIS;
@@ -71,9 +68,4 @@ public class UnstableObsidianBlock extends Block implements HoverTextBlock {
         return state;
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        List<ItemStack> dropsOriginal = super.getDrops(state, builder);
-        return !dropsOriginal.isEmpty() ? dropsOriginal : Collections.singletonList(new ItemStack(this, 1));
-    }
 }

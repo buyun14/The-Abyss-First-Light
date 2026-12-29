@@ -1,9 +1,6 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
@@ -14,7 +11,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
-import net.minecraft.world.level.storage.loot.LootParams;
 
 public class BogShroomLogBlock extends Block {
     public static final EnumProperty<Axis> AXIS = BlockStateProperties.AXIS;
@@ -49,9 +45,4 @@ public class BogShroomLogBlock extends Block {
         return state;
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        List<ItemStack> dropsOriginal = super.getDrops(state, builder);
-        return !dropsOriginal.isEmpty() ? dropsOriginal : Collections.singletonList(new ItemStack(this, 1));
-    }
 }

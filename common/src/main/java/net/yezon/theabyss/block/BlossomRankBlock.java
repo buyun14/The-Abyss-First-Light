@@ -1,7 +1,5 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +22,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yezon.theabyss.platform.common.CommonHooks;
 import net.yezon.theabyss.init.TheabyssModBlocks;
 import org.jspecify.annotations.Nullable;
@@ -139,10 +136,6 @@ public class BlossomRankBlock extends SugarCaneBlock {
         }
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        return Collections.singletonList(new ItemStack(this));
-    }
 
     public enum Segment implements StringRepresentable {
         START("start"),
