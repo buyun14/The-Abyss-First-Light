@@ -682,6 +682,7 @@
   "theabyss.configuration.PotatoParticles": "Reduced particles",
   "theabyss.configuration.PotatoParticles.tooltip": "Client-side: reduces decorative and ambient mod particles while keeping combat warnings intact",
   "theabyss.configuration.PotatoShaders": "Reduced shaders",
+  "theabyss.configuration.PotatoShaders.tooltip": "Client-side: disables ambient and decorative internal post shaders and colored lights while keeping gameplay/transition shaders active. Vanilla settings stay untouched",
   "theabyss.configuration.OreRarity": "Ore frequency (0-30)",
   "theabyss.configuration.StructureGen": "Structure frequency (0-30)",
   "theabyss.configuration.Visuals": "Visuals",

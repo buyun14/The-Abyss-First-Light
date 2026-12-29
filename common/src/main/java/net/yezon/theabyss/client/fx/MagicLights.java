@@ -65,7 +65,7 @@ public final class MagicLights {
 
     public static boolean enabled() {
         try {
-            return ConfigConfiguration.IMMERSIVE_MAGIC.get();
+            return ShaderBudget.allowEffect(ConfigConfiguration.reducedShaders(), ConfigConfiguration.IMMERSIVE_MAGIC.get());
         } catch (IllegalStateException notLoadedYet) {
             return false;
         }

@@ -91,7 +91,9 @@ public class RenderSkyEvents {
 
     static boolean nebulaSky() {
         try {
-            return net.yezon.theabyss.configuration.ConfigConfiguration.ABYSS_NEBULA_SKY.get();
+            return net.yezon.theabyss.client.fx.ShaderBudget.allowEffect(
+                net.yezon.theabyss.configuration.ConfigConfiguration.reducedShaders(),
+                net.yezon.theabyss.configuration.ConfigConfiguration.ABYSS_NEBULA_SKY.get());
         } catch (IllegalStateException notLoadedYet) {
             return true;
         }

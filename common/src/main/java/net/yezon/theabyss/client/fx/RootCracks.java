@@ -115,7 +115,7 @@ public final class RootCracks {
 
     private static boolean enabled() {
         try {
-            return ConfigConfiguration.ROOT_CRACKS.get();
+            return ShaderBudget.allowEffect(ConfigConfiguration.reducedShaders(), ConfigConfiguration.ROOT_CRACKS.get());
         } catch (IllegalStateException notLoadedYet) {
             return false;
         }

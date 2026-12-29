@@ -92,7 +92,7 @@ public final class ColoredLight {
 
     public static boolean enabled() {
         try {
-            return ConfigConfiguration.COLORED_LIGHT_ENGINE.get();
+            return ShaderBudget.allowEffect(ConfigConfiguration.reducedShaders(), ConfigConfiguration.COLORED_LIGHT_ENGINE.get());
         } catch (IllegalStateException notLoadedYet) {
             return false;
         }
