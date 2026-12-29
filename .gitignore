@@ -5,6 +5,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/CHANGELOG.md
 !/build.gradle
 !/settings.gradle
 !/gradle.properties
