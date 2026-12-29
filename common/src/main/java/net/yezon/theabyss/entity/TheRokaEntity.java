@@ -183,7 +183,7 @@ public class TheRokaEntity extends Monster implements GeoEntity {
         ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingdata
     ) {
         SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
-        SetMiniBossEvents.execute(world, this.getX(), this.getY(), this.getZ());
+        SetMiniBossEvents.execute(world, this);
         return retval;
     }
 
