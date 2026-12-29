@@ -748,8 +748,8 @@ public class TheabyssModItems {
     public static final DeferredItem<Item> HOGLIN_HANGING_LANTERN = block(TheabyssModBlocks.HOGLIN_HANGING_LANTERN);
     public static final DeferredItem<Item> STORYICON = REGISTRY.registerItem("storyicon", STORYICONItem::new);
     public static final DeferredItem<Item> RAPTOR_EGG = block(TheabyssModBlocks.RAPTOR_EGG);
-    public static final DeferredItem<Item> DUSKVEIL_BLOSSOMS = block(TheabyssModBlocks.DUSKVEIL_BLOSSOMS);
-    public static final DeferredItem<Item> BLARU_STARPETALS = block(TheabyssModBlocks.BLARU_STARPETALS);
+    public static final DeferredItem<Item> DUSKVEIL_BLOSSOMS = block(TheabyssModBlocks.DUSKVEIL_BLOSSOMS, p -> p.compostable(ContextIntProviders.COMPOSTABLE_LOW));
+    public static final DeferredItem<Item> BLARU_STARPETALS = block(TheabyssModBlocks.BLARU_STARPETALS, p -> p.compostable(ContextIntProviders.COMPOSTABLE_LOW));
     public static final DeferredItem<Item> ABYSS_DRIPSTONE_BLOCK = block(TheabyssModBlocks.ABYSS_DRIPSTONE_BLOCK);
     public static final DeferredItem<Item> POINTED_ABYSS_DRIPSTONE = block(TheabyssModBlocks.POINTED_ABYSS_DRIPSTONE);
     public static final DeferredItem<Item> PHANTOM_ATTACK = REGISTRY.registerItem("phantom_attack", PhantomAttackItem::new);
