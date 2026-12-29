@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "a": "theabyss:loran",
-    "b": "minecraft:iron_ingot"
+    "b": "#c:ingots/iron"
   },
   "pattern": [
     "aaa",

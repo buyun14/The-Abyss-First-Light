@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "a": "theabyss:incorythe_gem",
-    "b": "minecraft:diamond",
+    "b": "#c:gems/diamond",
     "c": "theabyss:incorythe_sword"
   },
   "pattern": [

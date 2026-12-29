@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": "minecraft:iron_ingot",
+    "a": "#c:ingots/iron",
     "b": "theabyss:loran"
   },
   "pattern": [
