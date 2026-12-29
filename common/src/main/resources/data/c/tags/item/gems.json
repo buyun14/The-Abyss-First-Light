@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "#c:gems/aberythe",
+    "#c:gems/incorythe",
+    "#c:gems/ignisithe",
+    "#c:gems/glacerythe",
+    "#c:gems/loran",
+    "#c:gems/abyss_crystal",
+    "#c:gems/aurel_crystal",
+    "#c:gems/caverna_crystal",
+    "#c:gems/crimson_crystal",
+    "#c:gems/ender_crystal",
+    "#c:gems/frost_crystal",
+    "#c:gems/hollow_crystal",
+    "#c:gems/warped_crystal"
+  ]
+}

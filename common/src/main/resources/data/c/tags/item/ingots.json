@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#c:ingots/fusion",
+    "#c:ingots/garnite",
+    "#c:ingots/knight",
+    "#c:ingots/loran",
+    "#c:ingots/phantom",
+    "#c:ingots/unorithe"
+  ]
+}

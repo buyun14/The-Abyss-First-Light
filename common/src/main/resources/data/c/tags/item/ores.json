@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "#c:ores/aberythe",
+    "#c:ores/incorythe",
+    "#c:ores/ignisithe",
+    "#c:ores/glacerythe",
+    "#c:ores/garnite",
+    "#c:ores/fusion",
+    "#c:ores/loran",
+    "#c:ores/diamond",
+    "#c:ores/emerald",
+    "#c:ores/gold",
+    "#c:ores/iron",
+    "#c:ores/abyss_crystal",
+    "#c:ores/aurel_crystal",
+    "#c:ores/caverna_crystal",
+    "#c:ores/crimson_crystal",
+    "#c:ores/ender_crystal",
+    "#c:ores/frost_crystal",
+    "#c:ores/hollow_crystal",
+    "#c:ores/warped_crystal"
+  ]
+}

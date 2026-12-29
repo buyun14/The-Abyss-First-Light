@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "#c:dusts/anima",
+    "#c:dusts/thunder",
+    "#c:dusts/vitae",
+    "#c:dusts/abyss",
+    "#c:dusts/ardor",
+    "#c:dusts/aurel",
+    "#c:dusts/caverna",
+    "#c:dusts/crimson",
+    "#c:dusts/ender",
+    "#c:dusts/fear",
+    "#c:dusts/frost",
+    "#c:dusts/hollow",
+    "#c:dusts/tenebris",
+    "#c:dusts/vit",
+    "#c:dusts/warped"
+  ]
+}
