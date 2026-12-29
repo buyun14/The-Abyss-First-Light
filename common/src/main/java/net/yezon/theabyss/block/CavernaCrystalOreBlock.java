@@ -1,13 +1,10 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -17,7 +14,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour.OffsetType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yezon.theabyss.block.hooks.FireSpreadingBlock;
 import net.yezon.theabyss.block.hooks.FlammableBlock;
 import net.yezon.theabyss.platform.common.util.DeferredSoundType;
@@ -62,11 +58,6 @@ public class CavernaCrystalOreBlock extends FlowerBlock implements FlammableBloc
         return 60;
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        List<ItemStack> dropsOriginal = super.getDrops(state, builder);
-        return !dropsOriginal.isEmpty() ? dropsOriginal : Collections.singletonList(new ItemStack(TheabyssModBlocks.CAVERNA_CRYSTAL_ORE.get()));
-    }
 
     @Override
     protected boolean mayPlaceOn(BlockState groundState, BlockGetter worldIn, BlockPos pos) {

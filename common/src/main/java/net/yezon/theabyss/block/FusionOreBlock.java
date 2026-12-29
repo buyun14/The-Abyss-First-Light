@@ -1,7 +1,5 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -16,10 +14,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yezon.theabyss.block.hooks.PlayerDestroyListener;
 import net.yezon.theabyss.events.GetFusionOreAdvEvents;
-import net.yezon.theabyss.init.TheabyssModBlocks;
 
 public class FusionOreBlock extends Block implements HoverTextBlock, PlayerDestroyListener {
     public FusionOreBlock(BlockBehaviour.Properties properties) {
@@ -32,11 +28,6 @@ public class FusionOreBlock extends Block implements HoverTextBlock, PlayerDestr
         tooltip.accept(Component.translatable("tooltip.theabyss.craft_armor_2"));
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        List<ItemStack> dropsOriginal = super.getDrops(state, builder);
-        return !dropsOriginal.isEmpty() ? dropsOriginal : Collections.singletonList(new ItemStack(TheabyssModBlocks.FUSION_ORE.get()));
-    }
 
     @Override
     public void afterDestroyedByPlayer(BlockState blockstate, Level world, BlockPos pos, Player entity, ItemStack toolStack, boolean willHarvest, FluidState fluid) {
