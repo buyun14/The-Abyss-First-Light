@@ -16,6 +16,7 @@ public class TheabyssDevTest {
         NeoForge.EVENT_BUS.register(ServerSelfTest.class);
         NeoForge.EVENT_BUS.register(MixinAuditCheck.class);
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            DebugClientEvents.install();
             NeoForge.EVENT_BUS.register(ClientAutotest.class);
             NeoForge.EVENT_BUS.register(MeteoroidAutotest.class);
         }

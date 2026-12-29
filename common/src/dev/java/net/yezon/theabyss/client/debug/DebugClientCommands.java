@@ -1,7 +1,9 @@
 package net.yezon.theabyss.client.debug;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.yezon.theabyss.platform.Dist;
@@ -18,7 +20,11 @@ public final class DebugClientCommands {
 
     @SubscribeEvent
     public static void onRegister(RegisterClientCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("ta2")
+        register(event.getDispatcher());
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("ta2")
             .then(Commands.literal("debug")
                 .then(Commands.literal("ores")
                     .then(Commands.argument("ore", StringArgumentType.word())

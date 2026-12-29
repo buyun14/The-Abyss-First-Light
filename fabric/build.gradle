@@ -66,6 +66,7 @@ tasks.named('processResources', ProcessResources) {
 
 sourceSets {
     check {
+        java.srcDir rootProject.file("common/src/dev/java")
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
         runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
     }
@@ -120,3 +121,7 @@ tasks.register('writeCompileClasspath') {
 }
 
 tasks.matching { it.name == 'runServer' || it.name == 'runCheckServer' }.configureEach { standardInput = System.in }
+
+tasks.named('check') {
+    dependsOn tasks.named('compileCheckJava')
+}

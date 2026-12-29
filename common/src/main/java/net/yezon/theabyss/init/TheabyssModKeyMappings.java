@@ -38,7 +38,6 @@ public class TheabyssModKeyMappings {
     public static final KeyMapping FRIENDLEY_FIRE_B = new PressKeyMapping(
         "key.theabyss.friendley_fire_b", InputConstants.KEY_LEFT, ABYSS_CATEGORY, FriendleyFireBMessage::new, FriendleyFireBMessage::pressAction
     );
-    public static final KeyMapping ABIL_DEBUG = new KeyMapping("key.theabyss.abil_debug", InputConstants.KEY_DOWN, KeyMapping.Category.MISC);
     public static final KeyMapping ABYSS_ECHOES = new KeyMapping(
         "key.theabyss.abyss_echoes", InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_MIDDLE, ABYSS_CATEGORY
     );
@@ -61,7 +60,6 @@ public class TheabyssModKeyMappings {
         event.register(GHOST_DEACTIVATE);
         event.register(FRIENDLEY_FIRE_A);
         event.register(FRIENDLEY_FIRE_B);
-        event.register(ABIL_DEBUG);
         event.register(ABYSS_ECHOES);
         event.register(MAIN_MAGIC);
         event.register(SPELL_WHEEL);

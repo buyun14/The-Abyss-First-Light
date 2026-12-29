@@ -20,6 +20,7 @@ configurations {
 
 sourceSets {
     devtest {
+        java.srcDir rootProject.file("common/src/dev/java")
         compileClasspath += sourceSets.main.output
     }
 }
@@ -177,3 +178,7 @@ tasks.register('writeCompileClasspath') {
 }
 
 tasks.matching { it.name == 'runServer' || it.name == 'runDevTestServer' || it.name == 'runCheckServer' }.configureEach { standardInput = System.in }
+
+tasks.named('check') {
+    dependsOn tasks.named('compileDevtestJava')
+}

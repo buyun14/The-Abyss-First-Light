@@ -41,3 +41,34 @@ subprojects {
         options.compilerArgs << '-Xmaxerrs' << '100000'
     }
 }
+
+// Check the actual distribution, including the shared sources compiled by each loader.
+configure([project(':fabric'), project(':neoforge')]) {
+    def releaseJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def verifyRelease = tasks.register('checkReleaseIsolation') {
+        group = 'verification'
+        description = 'Checks that development tools and references are absent from the release JAR.'
+        inputs.file(releaseJar)
+        doLast {
+            def forbidden = ['client/debug/', 'fabric/check/', 'devtest/'].collect { "net/yezon/theabyss/${it}".toString() }
+            def leaks = []
+            new java.util.zip.ZipFile(releaseJar.get().asFile).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    if (entry.name.endsWith('.class')) {
+                        // Class names in the constant pool use slash-separated ASCII paths.
+                        def contents = zip.getInputStream(entry).withCloseable { it.getText('ISO-8859-1') }
+                        if (forbidden.any { contents.contains(it) } || contents.contains('key.theabyss.abil_debug')) {
+                            leaks << entry.name
+                        }
+                    }
+                }
+            }
+            if (leaks) {
+                throw new GradleException("Development references in release JAR: ${leaks.join(', ')}")
+            }
+        }
+    }
+    tasks.named('check') {
+        dependsOn verifyRelease
+    }
+}

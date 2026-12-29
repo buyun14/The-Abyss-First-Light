@@ -53,6 +53,7 @@ public final class TheabyssModNetwork {
 
         registrar.playToServer(ResearchButtonMessage.TYPE, ResearchButtonMessage.STREAM_CODEC, ResearchButtonMessage::handleData);
 
+        // Keep the legacy no-op channel for protocol 1 clients.
         registrar.playToServer(AbilDebugMessage.TYPE, AbilDebugMessage.STREAM_CODEC, AbilDebugMessage::handleData);
         registrar.playToServer(FriendleyFireAMessage.TYPE, FriendleyFireAMessage.STREAM_CODEC, FriendleyFireAMessage::handleData);
         registrar.playToServer(AbyssEchoesMessage.TYPE, AbyssEchoesMessage.STREAM_CODEC, AbyssEchoesMessage::handleData);

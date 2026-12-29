@@ -1,6 +1,7 @@
 package net.yezon.theabyss.client.fx;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -57,6 +58,7 @@ public final class ScreenFx {
     private static final int STATE_WIDTH = 176;
     private static final int[] uploaded = new int[STATE_WIDTH];
     private static final float[] cameraMatrix = {1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1};
+    private static BooleanSupplier fogSuppressed = () -> false;
     private static int fogColour = 0xFF406060;
     private static final Identifier[] ORDER = {FOG_EFFECT, LIGHT_ENGINE_EFFECT, MagicLights.EFFECT, RIFT_EFFECT, ABYSS_GRADE_EFFECT, TIME_STOP_EFFECT, PRESENCE_EFFECT, STORM_EFFECT, RING_FX_EFFECT, ASTRAL_EFFECT, DREAMSHIFT_EFFECT, POCKET_FOLD_EFFECT, RIFT_SHIFT_EFFECT, FEAR_EFFECT, WRAITH_EFFECT, ECHO_VISION_EFFECT, OVERGROWTH_EFFECT, AFTERLIFE_EFFECT, IMPACT_EFFECT};
     private static float cameraYaw;
@@ -213,7 +215,7 @@ public final class ScreenFx {
         updateFogGround(mc, dt);
         upload(mc);
         List<Identifier> effects = mc.player.getActivePostEffects();
-        toggle(effects, FOG_EFFECT, volumetricFog(mc) && !net.yezon.theabyss.client.debug.OreHighlighter.active());
+        toggle(effects, FOG_EFFECT, volumetricFog(mc) && !fogSuppressed.getAsBoolean());
         toggle(effects, LIGHT_ENGINE_EFFECT, ColoredLight.active());
         toggle(effects, MagicLights.EFFECT, MagicLights.active());
         toggle(effects, ABYSS_GRADE_EFFECT, abyssGrading(mc));
@@ -264,6 +266,10 @@ public final class ScreenFx {
 
     public static int fogColour() {
         return fogColour;
+    }
+
+    public static void setFogSuppression(BooleanSupplier suppressed) {
+        fogSuppressed = suppressed;
     }
 
     private static boolean volumetricFog(Minecraft mc) {

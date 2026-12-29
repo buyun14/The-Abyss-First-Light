@@ -25,12 +25,15 @@ import net.yezon.theabyss.platform.Dist;
 import net.yezon.theabyss.platform.event.EventPriority;
 import net.yezon.theabyss.platform.event.SubscribeEvent;
 import net.yezon.theabyss.platform.event.EventBusSubscriber;
+import net.yezon.theabyss.platform.client.event.ClientPlayerNetworkEvent;
 import net.yezon.theabyss.platform.client.event.ClientTickEvent;
 import net.yezon.theabyss.platform.client.event.ViewportEvent;
 import net.yezon.theabyss.TheabyssMod;
 
 @EventBusSubscriber(modid = TheabyssMod.MODID, value = Dist.CLIENT)
 public final class OreHighlighter {
+    public static final float FOG_NEAR = 9000.0F;
+    public static final float FOG_FAR = 10000.0F;
     private static final int RADIUS_CHUNKS = 5;
     private static final int RESCAN_TICKS = 30;
     private static final int MAX_OUTLINES = 6000;
@@ -52,8 +55,8 @@ public final class OreHighlighter {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onFog(ViewportEvent.RenderFog event) {
         if (active()) {
-            event.setNearPlaneDistance(9000.0F);
-            event.setFarPlaneDistance(10000.0F);
+            event.setNearPlaneDistance(FOG_NEAR);
+            event.setFarPlaneDistance(FOG_FAR);
         }
     }
 
@@ -134,7 +137,23 @@ public final class OreHighlighter {
     }
 
     @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        reset();
+    }
+
+    public static void reset() {
+        TARGETS.clear();
+        FOUND.clear();
+        scannedLevel = null;
+        rescan = 0;
+    }
+
+    @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
+        tick();
+    }
+
+    public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (TARGETS.isEmpty() || mc.level == null || mc.player == null) {
             return;
