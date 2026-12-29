@@ -19,10 +19,14 @@ public class LushSporeBlossomBlock extends SporeBlossomBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        level.addParticle(GlowParticleOptions.of(SPORE, 0.07F, 60).gravity(0.0025F).drag(0.98F).flags(GlowParticleOptions.FADE_IN | GlowParticleOptions.SHRINK),
-            pos.getX() + random.nextDouble(), pos.getY() + 0.7, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
+        boolean reduced = net.yezon.theabyss.configuration.ConfigConfiguration.reducedParticles();
+        if (!reduced || random.nextBoolean()) {
+            level.addParticle(GlowParticleOptions.of(SPORE, 0.07F, 60).gravity(0.0025F).drag(0.98F).flags(GlowParticleOptions.FADE_IN | GlowParticleOptions.SHRINK),
+                pos.getX() + random.nextDouble(), pos.getY() + 0.7, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
+        }
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int i = 0; i < 10; i++) {
+        int tries = reduced ? 4 : 10;
+        for (int i = 0; i < tries; i++) {
             at.set(pos.getX() + Mth.nextInt(random, -10, 10), pos.getY() - random.nextInt(10), pos.getZ() + Mth.nextInt(random, -10, 10));
             if (!level.getBlockState(at).isCollisionShapeFullBlock(level, at)) {
                 int colour = random.nextInt(3) == 0 ? AIR : SPORE;

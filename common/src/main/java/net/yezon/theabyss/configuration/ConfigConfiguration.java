@@ -1,5 +1,6 @@
 package net.yezon.theabyss.configuration;
 
+import net.minecraft.util.Mth;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class ConfigConfiguration {
@@ -51,16 +52,18 @@ public class ConfigConfiguration {
         GUIDE_BOOK = BUILDER.comment(
             "Enable the Guide Book to be automatically provided to each player upon their first join. When enabled, every new player will receive a guide book specifically designed for the Abyss."
         ).define("GuideBook", true);
-        PARTICLE_SET = BUILDER.comment("If set to true, particle generation will be reduced, leading to an overall improvement in performance.")
-            .define("PotatoParticles", false);
-        SHADER_SET = BUILDER.comment("If set to true, internal post shaders will be reduced, resulting in improved performance.")
-            .define("PotatoShaders", false);
+        PARTICLE_SET = BUILDER.comment(
+            "Client-side visual option: if set to true, decorative and ambient mod particles are reduced while combat warnings remain intact."
+        ).define("PotatoParticles", false);
+        SHADER_SET = BUILDER.comment(
+            "Client-side visual option: if set to true, ambient/decorative internal post shaders and colored lights are disabled while gameplay/transition shaders remain active. Vanilla settings are untouched."
+        ).define("PotatoShaders", false);
         OREGEN_SET = BUILDER.comment(
-            "Adjust this value between 0 and 30 to modify the frequency of ore vein generation. A setting of 0 corresponds to very rare, while 30 indicates a very common occurrence."
-        ).define("OreRarity", 10.0);
+            "Server/worldgen rule (0 to 30, default 10): scales ore and crystal vein frequency in newly generated chunks only. 0 = rarest (0.1x), 10 = default (1x), 30 = most common (3x). Datapack overrides take precedence."
+        ).defineInRange("OreRarity", 10.0, 0.0, 30.0);
         STRUCTURE_SET = BUILDER.comment(
-            "Modify this value within the range of 0 to 30 to alter the frequency of structure generation, including dungeons, houses, or giant trees. A setting of 0 makes them rare, while 30 makes them more common."
-        ).define("StructureGen", 15.0);
+            "Server/worldgen rule (0 to 30, default 15): scales structure and structure-feature frequency in newly generated chunks only. 0 = rarest (0.2x), 15 = default (1x), 30 = most common (2x). Grid spacing changes require a world reload/restart. Datapack overrides take precedence."
+        ).defineInRange("StructureGen", 15.0, 0.0, 30.0);
         BUILDER.pop();
         BUILDER.push("Visuals");
         ABYSS_NEBULA_SKY = BUILDER.comment(
@@ -160,5 +163,67 @@ public class ConfigConfiguration {
         } catch (IllegalStateException notLoadedYet) {
             return true;
         }
+    }
+
+    public static boolean reducedParticles() {
+        try {
+            return PARTICLE_SET.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return false;
+        }
+    }
+
+    public static boolean reducedShaders() {
+        try {
+            return SHADER_SET.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return false;
+        }
+    }
+
+    public static double oreRarity() {
+        try {
+            return Mth.clamp(OREGEN_SET.get(), 0.0, 30.0);
+        } catch (IllegalStateException notLoadedYet) {
+            return 10.0;
+        }
+    }
+
+    public static double structureGen() {
+        try {
+            return Mth.clamp(STRUCTURE_SET.get(), 0.0, 30.0);
+        } catch (IllegalStateException notLoadedYet) {
+            return 15.0;
+        }
+    }
+
+    public static double oreFrequencyScale() {
+        return oreFrequencyScale(oreRarity());
+    }
+
+    public static double oreFrequencyScale(double oreRarity) {
+        double r = Mth.clamp(oreRarity, 0.0, 30.0);
+        if (r == 10.0) {
+            return 1.0;
+        }
+        if (r < 10.0) {
+            return 0.1 + 0.9 * (r / 10.0);
+        }
+        return 1.0 + 2.0 * ((r - 10.0) / 20.0);
+    }
+
+    public static double structureFrequencyScale() {
+        return structureFrequencyScale(structureGen());
+    }
+
+    public static double structureFrequencyScale(double structureGen) {
+        double g = Mth.clamp(structureGen, 0.0, 30.0);
+        if (g == 15.0) {
+            return 1.0;
+        }
+        if (g < 15.0) {
+            return 0.2 + 0.8 * (g / 15.0);
+        }
+        return 1.0 + (g - 15.0) / 15.0;
     }
 }

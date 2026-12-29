@@ -529,6 +529,10 @@ public final class RootCracks {
     }
 
     private static void sparks(Minecraft mc, BlockPos camera) {
+        boolean reduced = ConfigConfiguration.reducedParticles();
+        if (reduced && (mc.player.tickCount & 3) != 0) {
+            return;
+        }
         List<ChunkCracks> near = new ArrayList<>();
         for (ChunkCracks chunk : CHUNKS.values()) {
             if (chunk.sparks.length > 0 && Math.abs(chunk.originX + 8 - camera.getX()) < 30 && Math.abs(chunk.originZ + 8 - camera.getZ()) < 30) {
@@ -538,7 +542,8 @@ public final class RootCracks {
         if (near.isEmpty()) {
             return;
         }
-        for (int i = 0; i < 3; i++) {
+        int count = reduced ? 1 : 3;
+        for (int i = 0; i < count; i++) {
             ChunkCracks chunk = near.get(RANDOM.nextInt(near.size()));
             int spark = RANDOM.nextInt(chunk.sparks.length / 7) * 7;
             double x = chunk.sparks[spark];

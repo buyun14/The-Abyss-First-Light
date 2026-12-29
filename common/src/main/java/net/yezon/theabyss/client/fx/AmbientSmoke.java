@@ -57,7 +57,8 @@ public final class AmbientSmoke {
         if (particles == ParticleStatus.MINIMAL) {
             return;
         }
-        int target = particles == ParticleStatus.DECREASED ? TARGET / 2 : TARGET;
+        boolean reduced = ConfigConfiguration.reducedParticles();
+        int target = ParticleBudget.scaleTarget(particles == ParticleStatus.DECREASED ? TARGET / 2 : TARGET, reduced);
         RandomSource random = level.getRandom();
         Vec3 camera = mc.gameRenderer.mainCamera().position();
         Vec3 motion = mc.player.getDeltaMovement();
@@ -66,7 +67,7 @@ public final class AmbientSmoke {
             ahead = ahead.normalize().scale(RADIUS * 0.6);
         }
         int alive = AmbientSmokeParticle.alive(level);
-        int perTick = alive < target / 2 ? PER_TICK * 4 : PER_TICK;
+        int perTick = ParticleBudget.scalePerTick(alive < target / 2 ? PER_TICK * 4 : PER_TICK, reduced);
         for (int i = 0; i < perTick && alive < target; i++, alive++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
             double distance = 3.0 + Math.sqrt(random.nextDouble()) * (RADIUS - 3.0);

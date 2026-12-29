@@ -680,6 +680,7 @@
   "theabyss.configuration.DimensionSettings.tooltip": "指南书、性能与生成设置",
   "theabyss.configuration.GuideBook": "首次加入时发放指南书",
   "theabyss.configuration.PotatoParticles": "减少粒子",
+  "theabyss.configuration.PotatoParticles.tooltip": "客户端选项：减少模组装饰与环境粒子，保留战斗预警粒子",
   "theabyss.configuration.PotatoShaders": "减少着色器",
   "theabyss.configuration.OreRarity": "矿石频率（0-30）",
   "theabyss.configuration.StructureGen": "结构频率（0-30）",

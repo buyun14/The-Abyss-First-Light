@@ -164,7 +164,8 @@ public final class FrostStormClient {
 
     private static void flakes(Minecraft mc, ClientLevel level, Vec3 eye) {
         ParticleStatus status = mc.options.particles().get();
-        float budget = status == ParticleStatus.ALL ? 1.0F : status == ParticleStatus.DECREASED ? 0.5F : 0.2F;
+        float budget = (status == ParticleStatus.ALL ? 1.0F : status == ParticleStatus.DECREASED ? 0.5F : 0.2F)
+            * net.yezon.theabyss.client.fx.ParticleBudget.scaleFactor(net.yezon.theabyss.configuration.ConfigConfiguration.reducedParticles());
         int count = Math.round(FLAKES_PER_TICK * budget * (0.5F + 0.7F * gust));
         double speed = 0.3 + 0.55 * gust;
         double wx = Mth.cos(windAngle) * speed;
@@ -191,7 +192,8 @@ public final class FrostStormClient {
         nextBreath = 55 + RANDOM.nextInt(40);
         Vec3 look = player.getViewVector(1.0F);
         Vec3 mouth = player.getEyePosition().add(look.scale(0.7)).add(0.0, -0.2, 0.0);
-        for (int i = 0; i < 4; i++) {
+        int puffs = net.yezon.theabyss.configuration.ConfigConfiguration.reducedParticles() ? 1 : 4;
+        for (int i = 0; i < puffs; i++) {
             mc.level.addParticle(GlowParticleOptions.of(0x343A44, 0.025F + RANDOM.nextFloat() * 0.02F, 16 + RANDOM.nextInt(8)).drag(0.9F)
                     .flags(GlowParticleOptions.FADE_IN | GlowParticleOptions.GROW), mouth.x, mouth.y, mouth.z,
                 look.x * 0.035 + Mth.cos(windAngle) * 0.015 + (RANDOM.nextDouble() - 0.5) * 0.01, 0.006 + RANDOM.nextDouble() * 0.006,

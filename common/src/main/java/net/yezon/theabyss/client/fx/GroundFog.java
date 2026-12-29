@@ -48,11 +48,12 @@ public final class GroundFog {
         if (particles == ParticleStatus.MINIMAL) {
             return;
         }
-        int target = particles == ParticleStatus.DECREASED ? TARGET / 2 : TARGET;
+        boolean reduced = ConfigConfiguration.reducedParticles();
+        int target = ParticleBudget.scaleTarget(particles == ParticleStatus.DECREASED ? TARGET / 2 : TARGET, reduced);
         RandomSource random = level.getRandom();
         Vec3 camera = mc.gameRenderer.mainCamera().position();
         int alive = GroundFogParticle.alive(level);
-        int perTick = alive < target / 2 ? PER_TICK * 4 : PER_TICK;
+        int perTick = ParticleBudget.scalePerTick(alive < target / 2 ? PER_TICK * 4 : PER_TICK, reduced);
         for (int i = 0; i < perTick && alive < target; i++, alive++) {
             double x = camera.x + (random.nextDouble() - random.nextDouble()) * RANGE;
             double z = camera.z + (random.nextDouble() - random.nextDouble()) * RANGE;

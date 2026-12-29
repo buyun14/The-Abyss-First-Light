@@ -680,6 +680,7 @@
   "theabyss.configuration.DimensionSettings.tooltip": "Guide book, performance and generation settings",
   "theabyss.configuration.GuideBook": "Guide Book on first join",
   "theabyss.configuration.PotatoParticles": "Reduced particles",
+  "theabyss.configuration.PotatoParticles.tooltip": "Client-side: reduces decorative and ambient mod particles while keeping combat warnings intact",
   "theabyss.configuration.PotatoShaders": "Reduced shaders",
   "theabyss.configuration.OreRarity": "Ore frequency (0-30)",
   "theabyss.configuration.StructureGen": "Structure frequency (0-30)",

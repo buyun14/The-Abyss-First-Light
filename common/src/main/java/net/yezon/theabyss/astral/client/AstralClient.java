@@ -66,7 +66,7 @@ public final class AstralClient {
         if (player == null || mc.level == null || mc.isPaused() || !AstralData.isAstral(player)) {
             return;
         }
-        if (player.tickCount % 3 == 0) {
+        if (player.tickCount % (net.yezon.theabyss.configuration.ConfigConfiguration.reducedParticles() ? 12 : 3) == 0) {
             double x = player.getX() + (RANDOM.nextDouble() - 0.5) * 6.0;
             double y = player.getY() + RANDOM.nextDouble() * 3.0;
             double z = player.getZ() + (RANDOM.nextDouble() - 0.5) * 6.0;
