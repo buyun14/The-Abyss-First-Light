@@ -1,7 +1,9 @@
 package net.yezon.theabyss.fabric.mixin.event.entity;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +11,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.yezon.theabyss.fabric.event.LevelFabricEvents;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,20 +23,46 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Block.class)
 public abstract class BlockDropsMixin {
-    @Inject(method = {
-        "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V",
-        "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)V"
-    }, at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/world/level/block/Block;getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)Ljava/util/List;"))
-    private static void theabyss$beginDrops(CallbackInfo ci) {
-        LevelFabricEvents.beginBlockDrops();
+    @WrapMethod(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V")
+    private static void theabyss$scopeDrops(BlockState state, Level level, BlockPos pos, Operation<Void> original) {
+        if (!(level instanceof ServerLevel)) {
+            original.call(state, level, pos);
+            return;
+        }
+        List<ItemEntity> scope = LevelFabricEvents.beginBlockDrops();
+        try {
+            original.call(state, level, pos);
+        } finally {
+            LevelFabricEvents.abortBlockDrops(scope);
+        }
     }
 
-    @Inject(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",
-        at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/level/block/Block;getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemInstance;)Ljava/util/List;"))
-    private static void theabyss$beginToolDrops(CallbackInfo ci) {
-        LevelFabricEvents.beginBlockDrops();
+    @WrapMethod(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;)V")
+    private static void theabyss$scopeBlockEntityDrops(BlockState state, LevelAccessor level, BlockPos pos, BlockEntity blockEntity, Operation<Void> original) {
+        if (!(level instanceof ServerLevel)) {
+            original.call(state, level, pos, blockEntity);
+            return;
+        }
+        List<ItemEntity> scope = LevelFabricEvents.beginBlockDrops();
+        try {
+            original.call(state, level, pos, blockEntity);
+        } finally {
+            LevelFabricEvents.abortBlockDrops(scope);
+        }
+    }
+
+    @WrapMethod(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V")
+    private static void theabyss$scopeToolDrops(BlockState state, Level level, BlockPos pos, BlockEntity blockEntity, Entity entity, ItemStack tool, Operation<Void> original) {
+        if (!(level instanceof ServerLevel)) {
+            original.call(state, level, pos, blockEntity, entity, tool);
+            return;
+        }
+        List<ItemEntity> scope = LevelFabricEvents.beginBlockDrops();
+        try {
+            original.call(state, level, pos, blockEntity, entity, tool);
+        } finally {
+            LevelFabricEvents.abortBlockDrops(scope);
+        }
     }
 
     @WrapOperation(method = {

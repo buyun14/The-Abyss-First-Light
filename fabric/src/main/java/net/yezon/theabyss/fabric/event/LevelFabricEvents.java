@@ -34,10 +34,11 @@ import net.yezon.theabyss.platform.event.level.BlockEvent;
 import net.yezon.theabyss.platform.event.level.ChunkEvent;
 import net.yezon.theabyss.platform.event.level.ExplosionEvent;
 import net.yezon.theabyss.platform.event.level.block.BreakBlockEvent;
+import net.yezon.theabyss.util.CaptureStack;
 import org.jspecify.annotations.Nullable;
 
 public final class LevelFabricEvents {
-    private static @Nullable List<ItemEntity> capturedBlockDrops;
+    private static final ThreadLocal<CaptureStack<ItemEntity>> CAPTURED_BLOCK_DROPS = ThreadLocal.withInitial(CaptureStack::new);
 
     private LevelFabricEvents() {
     }
@@ -78,26 +79,19 @@ public final class LevelFabricEvents {
         }
     }
 
-    public static boolean beginBlockDrops() {
+    public static @Nullable List<ItemEntity> beginBlockDrops() {
         if (!AbyssEventBus.hasListeners(BlockDropsEvent.class)) {
-            return false;
+            return null;
         }
-        capturedBlockDrops = new ArrayList<>();
-        return true;
+        return CAPTURED_BLOCK_DROPS.get().begin();
     }
 
     public static boolean captureBlockDrop(ItemEntity drop) {
-        List<ItemEntity> drops = capturedBlockDrops;
-        if (drops == null) {
-            return false;
-        }
-        drops.add(drop);
-        return true;
+        return CAPTURED_BLOCK_DROPS.get().add(drop);
     }
 
     public static boolean finishBlockDrops(ServerLevel level, BlockPos pos, BlockState state, ItemStack tool) {
-        List<ItemEntity> drops = capturedBlockDrops;
-        capturedBlockDrops = null;
+        List<ItemEntity> drops = CAPTURED_BLOCK_DROPS.get().end();
         if (drops == null) {
             return true;
         }
@@ -109,6 +103,10 @@ public final class LevelFabricEvents {
             level.addFreshEntity(drop);
         }
         return true;
+    }
+
+    public static void abortBlockDrops(@Nullable List<ItemEntity> scope) {
+        CAPTURED_BLOCK_DROPS.get().abort(scope);
     }
 
     public static boolean isRestoring(Level level) {
@@ -129,12 +127,11 @@ public final class LevelFabricEvents {
             return null;
         }
         FabricBlockSnapshot snapshot = FabricBlockSnapshot.create(level, pos, flags);
-        ((FabricBlockCaptureState)level).theabyss$snapshots().add(snapshot);
-        return snapshot;
+        return ((FabricBlockCaptureState)level).theabyss$addSnapshot(snapshot) ? snapshot : null;
     }
 
     public static void dropSnapshot(Level level, FabricBlockSnapshot snapshot) {
-        ((FabricBlockCaptureState)level).theabyss$snapshots().remove(snapshot);
+        ((FabricBlockCaptureState)level).theabyss$removeSnapshot(snapshot);
     }
 
     public static InteractionResult placeItem(ItemStack stack, Item item, UseOnContext context, Operation<InteractionResult> original) {
@@ -146,17 +143,16 @@ public final class LevelFabricEvents {
         Player player = context.getPlayer();
         int size = stack.getCount();
         DataComponentMap components = stack.getComponents();
-        if (!(item instanceof BucketItem)) {
-            capture.theabyss$setCapturing(true);
-        }
+        List<FabricBlockSnapshot> scope = !(item instanceof BucketItem) ? capture.theabyss$beginCapture() : null;
         InteractionResult result;
+        List<FabricBlockSnapshot> snapshots = List.of();
         try {
             result = original.call(item, context);
         } finally {
-            capture.theabyss$setCapturing(false);
+            if (scope != null) {
+                snapshots = new ArrayList<>(capture.theabyss$endCapture(scope));
+            }
         }
-        List<FabricBlockSnapshot> snapshots = new ArrayList<>(capture.theabyss$snapshots());
-        capture.theabyss$snapshots().clear();
         if (!result.consumesAction() || snapshots.isEmpty()) {
             return result;
         }
@@ -164,16 +160,15 @@ public final class LevelFabricEvents {
         DataComponentMap newComponents = stack.getComponents();
         stack.setCount(size);
         stack.applyComponents(components);
-        Direction side = context.getClickedFace();
         FabricBlockSnapshot first = snapshots.getFirst();
         boolean canceled = AbyssEventBus.post(new BlockEvent.EntityPlaceEvent(player, level, first.pos())).isCanceled();
         if (canceled) {
             for (FabricBlockSnapshot snapshot : Lists.reverse(snapshots)) {
-                capture.theabyss$setRestoring(true);
+                capture.theabyss$beginRestoring();
                 try {
                     snapshot.restore(FabricBlockSnapshot.restoreFlags(snapshot));
                 } finally {
-                    capture.theabyss$setRestoring(false);
+                    capture.theabyss$endRestoring();
                 }
             }
             if (player instanceof ServerPlayer serverPlayer) {

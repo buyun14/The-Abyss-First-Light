@@ -5,11 +5,17 @@ import java.util.List;
 public interface FabricBlockCaptureState {
     boolean theabyss$capturing();
 
-    void theabyss$setCapturing(boolean capturing);
+    List<FabricBlockSnapshot> theabyss$beginCapture();
+
+    List<FabricBlockSnapshot> theabyss$endCapture(List<FabricBlockSnapshot> scope);
+
+    boolean theabyss$addSnapshot(FabricBlockSnapshot snapshot);
+
+    void theabyss$removeSnapshot(FabricBlockSnapshot snapshot);
 
     boolean theabyss$restoring();
 
-    void theabyss$setRestoring(boolean restoring);
+    void theabyss$beginRestoring();
 
-    List<FabricBlockSnapshot> theabyss$snapshots();
+    void theabyss$endRestoring();
 }
