@@ -3,7 +3,9 @@ package net.yezon.theabyss.compat;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,15 +21,23 @@ import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = TheabyssMod.MODID)
 public final class ObscureSkillsCompat {
+    public enum CastResult {
+        NOT_SELECTED,
+        CAST_SUCCEEDED,
+        CAST_FAILED
+    }
+
     public static final String MODID = "obscureskills";
     public static final int SLOTS = 2;
     private static final String API = "com.shinyflvres.obscureskills.api.ObscureSkillsApi";
     private static final Map<UUID, Integer> SELECTED = new HashMap<>();
+    private static final Set<UUID> CAST_FAIL_WARNED = ConcurrentHashMap.newKeySet();
     private static @Nullable Boolean present;
     private static @Nullable Method castSpell;
     private static @Nullable Method cast;
     private static @Nullable Method addTargetFilter;
     private static boolean filtered;
+    private static boolean filterWarned;
 
     private ObscureSkillsCompat() {
     }
@@ -55,13 +65,43 @@ public final class ObscureSkillsCompat {
         if (filtered || !present()) {
             return;
         }
-        filtered = true;
         BiPredicate<ServerPlayer, Entity> filter = (caster, target) -> !RingMode.spares(caster, target);
         try {
             addTargetFilter.invoke(null, filter);
+            filtered = true;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            TheabyssMod.LOGGER.warn("Could not hand the ring mode to Obscure Skills", e);
+            if (!filterWarned) {
+                filterWarned = true;
+                TheabyssMod.LOGGER.warn("Could not hand the ring mode to Obscure Skills", e);
+            }
         }
+    }
+
+    static boolean installFilter(FilterState state, ThrowingRunnable registerAction, Runnable onFirstFailure) {
+        if (state.filtered) {
+            return true;
+        }
+        try {
+            registerAction.run();
+            state.filtered = true;
+            return true;
+        } catch (Exception e) {
+            if (!state.warned) {
+                state.warned = true;
+                onFirstFailure.run();
+            }
+            return false;
+        }
+    }
+
+    static final class FilterState {
+        boolean filtered;
+        boolean warned;
+    }
+
+    @FunctionalInterface
+    interface ThrowingRunnable {
+        void run() throws Exception;
     }
 
     public static @Nullable String spell(ServerPlayer player, int slot) {
@@ -93,21 +133,46 @@ public final class ObscureSkillsCompat {
         return slot == null || spell(player, slot) == null ? -1 : slot;
     }
 
-    public static boolean castSelected(Player player) {
+    public static CastResult tryCastSelected(Player player) {
         if (!(player instanceof ServerPlayer caster)) {
-            return false;
+            return CastResult.NOT_SELECTED;
         }
         int slot = selected(caster);
         if (slot < 0) {
-            return false;
+            return CastResult.NOT_SELECTED;
         }
         install();
-        try {
-            cast.invoke(null, caster, slot);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            TheabyssMod.LOGGER.warn("Casting the Obscure Skills spell failed", e);
+        UUID id = caster.getUUID();
+        CastResult result = invokeCast(
+            slot,
+            () -> cast.invoke(null, caster, slot),
+            () -> CAST_FAIL_WARNED.remove(id),
+            e -> {
+                TheabyssMod.LOGGER.warn("Casting Obscure Skills spell in slot {} failed", slot, e);
+                if (CAST_FAIL_WARNED.add(id)) {
+                    caster.sendOverlayMessage(Component.translatable("note.theabyss.obscure_skills_cast_failed"));
+                }
+            }
+        );
+        return result;
+    }
+
+    static CastResult invokeCast(int slot, ThrowingRunnable castAction, Runnable onSuccess, java.util.function.Consumer<Exception> onFailure) {
+        if (slot < 0) {
+            return CastResult.NOT_SELECTED;
         }
-        return true;
+        try {
+            castAction.run();
+            onSuccess.run();
+            return CastResult.CAST_SUCCEEDED;
+        } catch (Exception e) {
+            onFailure.accept(e);
+            return CastResult.CAST_FAILED;
+        }
+    }
+
+    public static boolean castSelected(Player player) {
+        return tryCastSelected(player) == CastResult.CAST_SUCCEEDED;
     }
 
     public static boolean secondaryBlocked(ServerPlayer player) {
@@ -125,6 +190,8 @@ public final class ObscureSkillsCompat {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        SELECTED.remove(event.getEntity().getUUID());
+        UUID id = event.getEntity().getUUID();
+        SELECTED.remove(id);
+        CAST_FAIL_WARNED.remove(id);
     }
 }

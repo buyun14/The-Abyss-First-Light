@@ -1318,6 +1318,7 @@
   "gauntlet.theabyss.empty_slot": "未选择戒指 - 按住 R 挑选一枚",
   "gauntlet.theabyss.no_second_magic": "这枚戒指没有第二魔法",
   "gauntlet.theabyss.no_second_spell": "这个法术没有第二魔法",
+  "note.theabyss.obscure_skills_cast_failed": "Obscure Skills 法术施放失败",
   "compat.theabyss.obscure_slot": "轮盘 %s",
   "gauntlet.theabyss.slot_empty": "空",
   "gauntlet.theabyss.hint": "护手台：戒指   R：法术轮盘",

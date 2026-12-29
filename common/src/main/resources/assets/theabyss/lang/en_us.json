@@ -1318,6 +1318,7 @@
   "gauntlet.theabyss.empty_slot": "No ring selected - hold R to pick one",
   "gauntlet.theabyss.no_second_magic": "This ring has no second magic",
   "gauntlet.theabyss.no_second_spell": "This spell has no second magic",
+  "note.theabyss.obscure_skills_cast_failed": "Obscure Skills spell failed to cast",
   "compat.theabyss.obscure_slot": "Wheel %s",
   "gauntlet.theabyss.slot_empty": "empty",
   "gauntlet.theabyss.hint": "Gauntlet Station: rings   R: spell wheel",

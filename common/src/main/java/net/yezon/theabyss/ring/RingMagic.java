@@ -33,7 +33,7 @@ public final class RingMagic {
     public static void main(ServerPlayer player) {
         InteractionHand hand = magicHand(player);
         if (hand == null) {
-            net.yezon.theabyss.compat.ObscureSkillsCompat.castSelected(player);
+            net.yezon.theabyss.compat.ObscureSkillsCompat.tryCastSelected(player);
             return;
         }
         ItemStack held = player.getItemInHand(hand);
@@ -51,7 +51,7 @@ public final class RingMagic {
         if (player.level().isClientSide()) {
             return;
         }
-        if (net.yezon.theabyss.compat.ObscureSkillsCompat.castSelected(player)) {
+        if (net.yezon.theabyss.compat.ObscureSkillsCompat.tryCastSelected(player) != net.yezon.theabyss.compat.ObscureSkillsCompat.CastResult.NOT_SELECTED) {
             return;
         }
         ItemStack ring = Gauntlet.selectedRing(gauntlet);
