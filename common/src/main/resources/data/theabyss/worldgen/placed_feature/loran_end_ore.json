@@ -2,7 +2,7 @@
   "feature": "theabyss:loran_end_ore",
   "placement": [
     {
-      "type": "minecraft:count",
+      "type": "theabyss:ore_frequency_count",
       "count": 16
     },
     {

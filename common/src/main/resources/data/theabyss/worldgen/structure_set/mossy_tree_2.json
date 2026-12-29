@@ -1,6 +1,6 @@
 {
   "placement": {
-    "type": "minecraft:random_spread",
+    "type": "theabyss:configurable_random_spread",
     "salt": 1073739513,
     "separation": 1,
     "spacing": 2

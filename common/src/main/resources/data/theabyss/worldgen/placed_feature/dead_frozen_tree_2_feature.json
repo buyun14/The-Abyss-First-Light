@@ -2,7 +2,7 @@
   "feature": "theabyss:dead_frozen_tree_2_feature",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
+      "type": "theabyss:structure_frequency_filter",
       "chance": 1
     },
     {

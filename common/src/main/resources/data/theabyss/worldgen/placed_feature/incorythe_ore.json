@@ -2,7 +2,7 @@
   "feature": "theabyss:incorythe_ore",
   "placement": [
     {
-      "type": "minecraft:count",
+      "type": "theabyss:ore_frequency_count",
       "count": 3
     },
     {

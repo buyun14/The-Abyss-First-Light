@@ -2,7 +2,7 @@
   "feature": "theabyss:phantom_pillar_8_feature",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
+      "type": "theabyss:structure_frequency_filter",
       "chance": 3
     },
     {

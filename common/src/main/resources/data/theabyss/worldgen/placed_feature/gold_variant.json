@@ -2,7 +2,7 @@
   "feature": "theabyss:gold_variant",
   "placement": [
     {
-      "type": "minecraft:count",
+      "type": "theabyss:ore_frequency_count",
       "count": 1
     },
     {

@@ -2,7 +2,7 @@
   "feature": "theabyss:caverna_crystal_ore_feature",
   "placement": [
     {
-      "type": "minecraft:count",
+      "type": "theabyss:ore_frequency_count",
       "count": 12
     },
     {

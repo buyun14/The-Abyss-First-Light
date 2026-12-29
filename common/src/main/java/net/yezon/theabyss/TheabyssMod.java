@@ -72,6 +72,8 @@ public final class TheabyssMod {
             net.yezon.theabyss.world.features.BiomePathProcessor.REGISTRY,
             net.yezon.theabyss.world.structures.GiantArchStructure.TYPES,
             net.yezon.theabyss.world.structures.GiantArchStructure.PIECES,
+            net.yezon.theabyss.init.TheabyssModWorldgen.PLACEMENT_MODIFIERS,
+            net.yezon.theabyss.init.TheabyssModWorldgen.STRUCTURE_PLACEMENTS,
             net.yezon.theabyss.pocket.PocketChunkGenerator.REGISTRY,
             net.yezon.theabyss.world.biome.RingBiomeSource.REGISTRY,
             TheabyssModMobEffects.REGISTRY,
