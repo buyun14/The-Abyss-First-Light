@@ -12,6 +12,18 @@ public class InfuserRecipeTypeRecipe extends AbstractWorkstationRecipe {
         super(ingredients, output);
     }
 
+    public List<Ingredient> outerIngredients() {
+        return this.getIngredients().subList(0, 4);
+    }
+
+    public Ingredient somniumIngredient() {
+        return this.getIngredients().get(4);
+    }
+
+    public Ingredient energyIngredient() {
+        return this.getIngredients().get(5);
+    }
+
     @Override
     public RecipeType<InfuserRecipeTypeRecipe> getType() {
         return TheabyssModRecipeTypes.INFUSER_RECIPE_TYPE.get();

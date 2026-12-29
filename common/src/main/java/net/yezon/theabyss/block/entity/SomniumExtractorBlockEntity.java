@@ -2,21 +2,29 @@ package net.yezon.theabyss.block.entity;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.yezon.theabyss.TheabyssMod;
 import net.yezon.theabyss.init.TheabyssModBlockEntities;
 import net.yezon.theabyss.init.TheabyssModItems;
 import net.yezon.theabyss.world.inventory.ExtractorMenu;
 
 public class SomniumExtractorBlockEntity extends StationMachineBlockEntity {
     public static final int DURATION = 40;
+    public static final TagKey<Item> EXTRACT_INPUT_TAG = TagKey.create(
+        Registries.ITEM, Identifier.fromNamespaceAndPath(TheabyssMod.MODID, "somnium_extract")
+    );
 
     public SomniumExtractorBlockEntity(BlockPos position, BlockState state) {
         super(TheabyssModBlockEntities.SOMNIUM_EXTRACTOR.get(), position, state);
@@ -29,7 +37,7 @@ public class SomniumExtractorBlockEntity extends StationMachineBlockEntity {
 
     @Override
     public boolean isInput(ItemStack stack) {
-        return stack.is(TheabyssModItems.LORAN.get());
+        return !stack.isEmpty() && stack.is(EXTRACT_INPUT_TAG);
     }
 
     @Override

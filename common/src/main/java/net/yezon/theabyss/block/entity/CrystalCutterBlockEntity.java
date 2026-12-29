@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -22,8 +23,10 @@ import net.yezon.theabyss.init.TheabyssModBlockEntities;
 import net.yezon.theabyss.jei_recipes.CrystalCutterRecipeTypeRecipe;
 import net.yezon.theabyss.network.TheabyssModVariables;
 import net.yezon.theabyss.station.CrystalResearch;
+import net.yezon.theabyss.station.StationEnergy;
 import net.yezon.theabyss.station.StationRecipes;
 import net.yezon.theabyss.world.inventory.CutterMenu;
+import org.jspecify.annotations.Nullable;
 
 public class CrystalCutterBlockEntity extends StationMachineBlockEntity {
     public static final int DURATION = 40;
@@ -58,8 +61,19 @@ public class CrystalCutterBlockEntity extends StationMachineBlockEntity {
     }
 
     @Override
+    public boolean isEnergy(ItemStack stack) {
+        return StationEnergy.isDefaultEnergy(stack) || StationRecipes.isCutterEnergy(this.level, stack);
+    }
+
+    @Override
+    protected @Nullable Ingredient energyIngredient(ServerLevel level, ItemStack input, ItemStack energy) {
+        CrystalCutterRecipeTypeRecipe recipe = StationRecipes.cutter(level, input, energy);
+        return recipe != null ? recipe.energyIngredient() : null;
+    }
+
+    @Override
     protected ItemStack result(ServerLevel level, ItemStack input) {
-        CrystalCutterRecipeTypeRecipe recipe = StationRecipes.cutter(level, input);
+        CrystalCutterRecipeTypeRecipe recipe = StationRecipes.cutter(level, input, this.getItem(ENERGY));
         if (recipe == null) {
             return ItemStack.EMPTY;
         }

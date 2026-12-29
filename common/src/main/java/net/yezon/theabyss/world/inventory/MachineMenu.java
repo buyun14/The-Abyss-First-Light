@@ -14,15 +14,16 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class MachineMenu extends AbstractBlockMenu {
     private final ContainerData data;
+    private final @Nullable StationMachineBlockEntity machine;
 
     protected MachineMenu(MenuType<?> type, int id, Inventory inv, @Nullable BlockPos pos) {
         super(type, id, inv, pos, 3);
         this.data = !inv.player.level().isClientSide() && this.boundBlockEntity instanceof StationMachineBlockEntity be ? be.data : new SimpleContainerData(3);
-        StationMachineBlockEntity machine = this.boundBlockEntity instanceof StationMachineBlockEntity be ? be : null;
+        this.machine = this.boundBlockEntity instanceof StationMachineBlockEntity be ? be : null;
         this.addCustomSlot(new Slot(this.internal, StationMachineBlockEntity.INPUT, 26, 53) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return machine == null || machine.isInput(stack);
+                return MachineMenu.this.machine == null || MachineMenu.this.machine.isInput(stack);
             }
         });
         this.addCustomSlot(new Slot(this.internal, StationMachineBlockEntity.OUTPUT, 134, 53) {
@@ -34,16 +35,20 @@ public abstract class MachineMenu extends AbstractBlockMenu {
         this.addCustomSlot(new Slot(this.internal, StationMachineBlockEntity.ENERGY, 80, 26) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return StationEnergy.isEnergy(stack);
+                return MachineMenu.this.isAcceptedEnergy(stack);
             }
 
             @Override
-            public int getMaxStackSize() {
-                return 1;
+            public int getMaxStackSize(ItemStack stack) {
+                return StationEnergy.maxStackSize(stack);
             }
         });
         this.addPlayerInventory(inv, 84);
         this.addDataSlots(this.data);
+    }
+
+    private boolean isAcceptedEnergy(ItemStack stack) {
+        return this.machine != null ? this.machine.isEnergy(stack) : StationEnergy.isDefaultEnergy(stack);
     }
 
     public float progress() {
@@ -56,10 +61,12 @@ public abstract class MachineMenu extends AbstractBlockMenu {
     }
 
     public float energy() {
-        return StationEnergy.left(this.slots.get(2).getItem());
+        ItemStack stack = this.slots.get(2).getItem();
+        return StationEnergy.left(stack, this.isAcceptedEnergy(stack));
     }
 
     public int usesLeft() {
-        return StationEnergy.usesLeft(this.slots.get(2).getItem());
+        ItemStack stack = this.slots.get(2).getItem();
+        return StationEnergy.usesLeft(stack, this.isAcceptedEnergy(stack));
     }
 }

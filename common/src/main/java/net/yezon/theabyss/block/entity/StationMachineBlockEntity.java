@@ -12,6 +12,7 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,6 +31,7 @@ public abstract class StationMachineBlockEntity extends RandomizableContainerBlo
     public static final int OUTPUT_FULL = 3;
 
     private NonNullList<ItemStack> stacks = NonNullList.withSize(3, ItemStack.EMPTY);
+    private ItemStack activeResult = ItemStack.EMPTY;
     protected int progress;
     protected int state;
 
@@ -67,6 +69,14 @@ public abstract class StationMachineBlockEntity extends RandomizableContainerBlo
 
     public abstract boolean isInput(ItemStack stack);
 
+    public boolean isEnergy(ItemStack stack) {
+        return StationEnergy.isDefaultEnergy(stack);
+    }
+
+    protected @Nullable Ingredient energyIngredient(ServerLevel level, ItemStack input, ItemStack energy) {
+        return null;
+    }
+
     protected abstract ItemStack result(ServerLevel level, ItemStack input);
 
     protected ItemStack finish(ServerLevel level, ItemStack result) {
@@ -80,41 +90,43 @@ public abstract class StationMachineBlockEntity extends RandomizableContainerBlo
         int before = be.progress;
         int beforeState = be.state;
         be.state = OK;
-        be.keepOneEnergy(level, pos);
+        if (StationEnergy.normalizeDamageableStack(level, pos, be, ENERGY)) {
+            be.setChanged();
+        }
         ItemStack input = be.stacks.get(INPUT);
+        ItemStack energy = be.stacks.get(ENERGY);
         ItemStack result = input.isEmpty() ? ItemStack.EMPTY : be.result(level, input);
+        Ingredient requiredEnergy = result.isEmpty() ? null : be.energyIngredient(level, input, energy);
         if (result.isEmpty()) {
             be.progress = 0;
-        } else if (!StationEnergy.available(be.stacks.get(ENERGY))) {
-            be.state = NO_ENERGY;
-        } else if (!be.fits(result)) {
-            be.state = OUTPUT_FULL;
-        } else if (++be.progress >= be.duration()) {
-            be.progress = 0;
-            StationEnergy.pay(level, be, ENERGY);
-            ItemStack made = be.finish(level, result);
-            input.shrink(1);
-            if (!made.isEmpty()) {
-                ItemStack out = be.stacks.get(OUTPUT);
-                if (out.isEmpty()) {
-                    be.stacks.set(OUTPUT, made);
-                } else {
-                    out.grow(made.getCount());
-                }
+            be.activeResult = ItemStack.EMPTY;
+        } else {
+            if (!be.activeResult.isEmpty() && !ItemStack.isSameItemSameComponents(be.activeResult, result)) {
+                be.progress = 0;
             }
-            be.onFinished(level);
+            be.activeResult = result.copy();
+            if (!StationEnergy.available(energy, requiredEnergy)) {
+                be.state = NO_ENERGY;
+            } else if (!be.fits(result)) {
+                be.state = OUTPUT_FULL;
+            } else if (++be.progress >= be.duration()) {
+                be.progress = 0;
+                StationEnergy.pay(level, pos, be, ENERGY, requiredEnergy);
+                ItemStack made = be.finish(level, result);
+                StationEnergy.consumeOne(level, pos, be, INPUT);
+                if (!made.isEmpty()) {
+                    ItemStack out = be.stacks.get(OUTPUT);
+                    if (out.isEmpty()) {
+                        be.stacks.set(OUTPUT, made);
+                    } else {
+                        out.grow(made.getCount());
+                    }
+                }
+                be.onFinished(level);
+            }
         }
         if (be.progress != before || be.state != beforeState) {
             be.setChanged();
-        }
-    }
-
-    private void keepOneEnergy(ServerLevel level, BlockPos pos) {
-        ItemStack energy = this.stacks.get(ENERGY);
-        if (energy.getCount() > 1) {
-            ItemStack extra = energy.split(energy.getCount() - 1);
-            net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, extra);
-            this.setChanged();
         }
     }
 
@@ -179,12 +191,18 @@ public abstract class StationMachineBlockEntity extends RandomizableContainerBlo
 
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
-        return index == INPUT ? this.isInput(stack) : index == ENERGY && StationEnergy.isEnergy(stack) && this.stacks.get(ENERGY).isEmpty();
+        if (index == INPUT) {
+            return this.isInput(stack);
+        }
+        if (index == ENERGY) {
+            return StationEnergy.canInsert(this.stacks.get(ENERGY), stack, this.isEnergy(stack));
+        }
+        return false;
     }
 
     @Override
     public int[] getSlotsForFace(Direction side) {
-        return side == Direction.UP ? new int[] {INPUT} : side == Direction.DOWN ? new int[] {OUTPUT} : new int[] {ENERGY};
+        return side == Direction.UP ? new int[] {INPUT} : side == Direction.DOWN ? new int[] {OUTPUT, ENERGY, INPUT} : new int[] {ENERGY};
     }
 
     @Override
@@ -194,7 +212,13 @@ public abstract class StationMachineBlockEntity extends RandomizableContainerBlo
 
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-        return index == OUTPUT;
+        if (index == OUTPUT) {
+            return true;
+        }
+        if (index == ENERGY) {
+            return !stack.isEmpty() && !this.isEnergy(stack);
+        }
+        return index == INPUT && !stack.isEmpty() && !this.isInput(stack);
     }
 
     public int[] allSlots() {

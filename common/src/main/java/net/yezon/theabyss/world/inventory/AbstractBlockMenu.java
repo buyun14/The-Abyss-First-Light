@@ -150,7 +150,7 @@ public abstract class AbstractBlockMenu extends AbstractContainerMenu implements
                 ItemStack itemstack = slot.getItem();
                 if (slot.mayPlace(itemstack) && !itemstack.isEmpty() && ItemStack.isSameItemSameComponents(stack, itemstack)) {
                     int j = itemstack.getCount() + stack.getCount();
-                    int maxSize = Math.min(slot.getMaxStackSize(), stack.getMaxStackSize());
+                    int maxSize = Math.min(slot.getMaxStackSize(stack), stack.getMaxStackSize());
                     if (j <= maxSize) {
                         stack.setCount(0);
                         itemstack.setCount(j);
@@ -174,7 +174,7 @@ public abstract class AbstractBlockMenu extends AbstractContainerMenu implements
                 Slot slot1 = this.slots.get(i);
                 ItemStack itemstack1 = slot1.getItem();
                 if (itemstack1.isEmpty() && slot1.mayPlace(stack)) {
-                    slot1.setByPlayer(stack.split(Math.min(stack.getCount(), slot1.getMaxStackSize())));
+                    slot1.setByPlayer(stack.split(Math.min(stack.getCount(), slot1.getMaxStackSize(stack))));
                     slot1.setChanged();
                     flag = true;
                     break;

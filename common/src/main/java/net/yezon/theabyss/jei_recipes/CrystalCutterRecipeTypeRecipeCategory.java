@@ -38,8 +38,8 @@ public class CrystalCutterRecipeTypeRecipeCategory extends AbstractRecipeCategor
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<CrystalCutterRecipeTypeRecipe> holder, IFocusGroup focuses) {
         CrystalCutterRecipeTypeRecipe recipe = holder.value();
-        builder.addSlot(RecipeIngredientRole.INPUT, 26, 53).add(recipe.getIngredients().get(0));
-        builder.addSlot(RecipeIngredientRole.INPUT, 80, 26).add(recipe.getIngredients().get(1));
+        builder.addSlot(RecipeIngredientRole.INPUT, 26, 53).add(recipe.inputIngredient());
+        builder.addSlot(RecipeIngredientRole.INPUT, 80, 26).add(recipe.energyIngredient());
         builder.addSlot(RecipeIngredientRole.OUTPUT, 134, 53).add(recipe.output());
     }
 }

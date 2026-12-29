@@ -32,12 +32,13 @@ public class InfuserRecipeTypeRecipeCategory extends AbstractRecipeCategory<Reci
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<InfuserRecipeTypeRecipe> holder, IFocusGroup focuses) {
         InfuserRecipeTypeRecipe recipe = holder.value();
-        builder.addSlot(RecipeIngredientRole.INPUT, 27, 42).add(recipe.getIngredients().get(0));
-        builder.addSlot(RecipeIngredientRole.INPUT, 53, 50).add(recipe.getIngredients().get(1));
-        builder.addSlot(RecipeIngredientRole.INPUT, 105, 50).add(recipe.getIngredients().get(2));
-        builder.addSlot(RecipeIngredientRole.INPUT, 131, 42).add(recipe.getIngredients().get(3));
-        builder.addSlot(RecipeIngredientRole.INPUT, 35, 7).add(recipe.getIngredients().get(4));
-        builder.addSlot(RecipeIngredientRole.INPUT, 79, 16).add(recipe.getIngredients().get(5));
+        var outer = recipe.outerIngredients();
+        builder.addSlot(RecipeIngredientRole.INPUT, 27, 42).add(outer.get(0));
+        builder.addSlot(RecipeIngredientRole.INPUT, 53, 50).add(outer.get(1));
+        builder.addSlot(RecipeIngredientRole.INPUT, 105, 50).add(outer.get(2));
+        builder.addSlot(RecipeIngredientRole.INPUT, 131, 42).add(outer.get(3));
+        builder.addSlot(RecipeIngredientRole.INPUT, 35, 7).add(recipe.somniumIngredient());
+        builder.addSlot(RecipeIngredientRole.INPUT, 79, 16).add(recipe.energyIngredient());
         builder.addSlot(RecipeIngredientRole.OUTPUT, 79, 59).add(recipe.output());
     }
 }

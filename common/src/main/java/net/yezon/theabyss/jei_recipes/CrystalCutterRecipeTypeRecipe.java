@@ -12,6 +12,14 @@ public class CrystalCutterRecipeTypeRecipe extends AbstractWorkstationRecipe {
         super(ingredients, output);
     }
 
+    public Ingredient inputIngredient() {
+        return this.getIngredients().get(0);
+    }
+
+    public Ingredient energyIngredient() {
+        return this.getIngredients().get(1);
+    }
+
     @Override
     public RecipeType<CrystalCutterRecipeTypeRecipe> getType() {
         return TheabyssModRecipeTypes.CRYSTAL_CUTTER_RECIPE_TYPE.get();

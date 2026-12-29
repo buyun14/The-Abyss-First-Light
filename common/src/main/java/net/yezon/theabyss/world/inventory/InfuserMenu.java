@@ -10,13 +10,14 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.yezon.theabyss.block.entity.SomniumInfuserBlockEntity;
 import net.yezon.theabyss.events.SomniumEnhancerGuiSoundEvents;
-import net.yezon.theabyss.init.TheabyssModItems;
 import net.yezon.theabyss.init.TheabyssModMenus;
 import net.yezon.theabyss.station.StationEnergy;
+import net.yezon.theabyss.station.StationRecipes;
 import org.jspecify.annotations.Nullable;
 
 public class InfuserMenu extends AbstractBlockMenu {
     private final ContainerData data;
+    private final @Nullable SomniumInfuserBlockEntity infuser;
 
     public InfuserMenu(int id, Inventory inv, @Nullable RegistryFriendlyByteBuf extraData) {
         this(id, inv, readPos(extraData));
@@ -25,6 +26,7 @@ public class InfuserMenu extends AbstractBlockMenu {
     public InfuserMenu(int id, Inventory inv, @Nullable BlockPos pos) {
         super(TheabyssModMenus.INFUSER.get(), id, inv, pos, 7);
         this.data = !inv.player.level().isClientSide() && this.boundBlockEntity instanceof SomniumInfuserBlockEntity be ? be.data : new SimpleContainerData(3);
+        this.infuser = this.boundBlockEntity instanceof SomniumInfuserBlockEntity be ? be : null;
         this.addCustomSlot(new Slot(this.internal, SomniumInfuserBlockEntity.RESULT, 80, 59) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -38,23 +40,37 @@ public class InfuserMenu extends AbstractBlockMenu {
         this.addCustomSlot(new Slot(this.internal, SomniumInfuserBlockEntity.SOMNIUM, 36, 11) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.is(TheabyssModItems.SOMNIUM.get());
+                return InfuserMenu.this.isAcceptedSomnium(stack);
             }
         });
         this.addCustomSlot(new Slot(this.internal, SomniumInfuserBlockEntity.ENERGY, 80, 16) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return StationEnergy.isEnergy(stack);
+                return InfuserMenu.this.isAcceptedEnergy(stack);
             }
 
             @Override
-            public int getMaxStackSize() {
-                return 1;
+            public int getMaxStackSize(ItemStack stack) {
+                return StationEnergy.maxStackSize(stack);
             }
         });
         this.addPlayerInventory(inv, 84);
         this.addDataSlots(this.data);
         SomniumEnhancerGuiSoundEvents.execute(this.world, this.x, this.y, this.z);
+    }
+
+    private boolean isAcceptedSomnium(ItemStack stack) {
+        if (this.infuser != null) {
+            return this.infuser.isSomnium(stack);
+        }
+        return !stack.isEmpty() && (stack.is(SomniumInfuserBlockEntity.SOMNIUM_FUEL_TAG) || StationRecipes.isInfuserSomnium(this.world, stack));
+    }
+
+    private boolean isAcceptedEnergy(ItemStack stack) {
+        if (this.infuser != null) {
+            return this.infuser.isEnergy(stack);
+        }
+        return StationEnergy.isDefaultEnergy(stack) || StationRecipes.isInfuserEnergy(this.world, stack);
     }
 
     public float progress() {
@@ -71,10 +87,12 @@ public class InfuserMenu extends AbstractBlockMenu {
     }
 
     public float energy() {
-        return StationEnergy.left(this.slots.get(6).getItem());
+        ItemStack stack = this.slots.get(6).getItem();
+        return StationEnergy.left(stack, this.isAcceptedEnergy(stack));
     }
 
     public int usesLeft() {
-        return StationEnergy.usesLeft(this.slots.get(6).getItem());
+        ItemStack stack = this.slots.get(6).getItem();
+        return StationEnergy.usesLeft(stack, this.isAcceptedEnergy(stack));
     }
 }
