@@ -11,6 +11,9 @@ neoForge {
 }
 
 dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+
     compileOnly "net.fabricmc:sponge-mixin:${mixin_version}"
     compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
     compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:${forgeconfigapiport_version}"
@@ -216,6 +219,17 @@ tasks.register('checkLocalization') {
         }
         logger.lifecycle("checkLocalization: validated locales ${checkedLocales.isEmpty() ? ['(en_us baseline only)'] : checkedLocales} (0 errors)")
     }
+}
+
+// Minecraft and loader APIs are compile-only for the shared module.
+sourceSets.test {
+    compileClasspath += sourceSets.main.compileClasspath
+    runtimeClasspath += sourceSets.main.compileClasspath
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    workingDir = layout.buildDirectory.get().asFile
 }
 
 tasks.named('check') {

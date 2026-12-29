@@ -31,6 +31,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.yezon.theabyss.platform.event.SubscribeEvent;
 import net.yezon.theabyss.platform.event.EventBusSubscriber;
+import net.yezon.theabyss.platform.event.server.ServerStoppedEvent;
 import net.yezon.theabyss.platform.event.tick.ServerTickEvent;
 import net.yezon.theabyss.TheabyssMod;
 import net.yezon.theabyss.entity.AbyssEchoEntity;
@@ -139,6 +140,12 @@ public final class AbyssEchoes {
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, eye.add(look.scale(reach)), box,
             entity -> entity instanceof LivingEntity living && living.isAlive() && !(entity instanceof AbyssEchoEntity) && entity != player, reach * reach);
         return hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        READY_AT.clear();
+        ECHOES.clear();
     }
 
     @SubscribeEvent

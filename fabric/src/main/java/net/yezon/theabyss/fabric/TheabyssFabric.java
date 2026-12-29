@@ -3,6 +3,7 @@ package net.yezon.theabyss.fabric;
 import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
 import java.util.List;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.neoforged.fml.config.ModConfig;
 import net.yezon.theabyss.TheabyssMod;
 import net.yezon.theabyss.configuration.ConfigConfiguration;
@@ -24,6 +25,7 @@ public final class TheabyssFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Platform.install(new FabricPlatform());
+        ServerLifecycleEvents.SERVER_STARTING.register(TheabyssMod::startServerWork);
         FabricServerSetup.install();
         EntityHooks.install(new FabricEntityHooks());
         FabricPlatform.setPersistentData(FabricPersistentData::get);

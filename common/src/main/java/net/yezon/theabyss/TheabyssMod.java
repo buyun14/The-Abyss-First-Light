@@ -2,10 +2,10 @@ package net.yezon.theabyss;
 
 import java.util.AbstractMap.SimpleEntry;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import net.minecraft.server.MinecraftServer;
 import net.yezon.theabyss.astral.AstralData;
 import net.yezon.theabyss.init.TheabyssModBlockEntities;
 import net.yezon.theabyss.init.TheabyssModBlocks;
@@ -23,17 +23,23 @@ import net.yezon.theabyss.init.TheabyssModTabs;
 import net.yezon.theabyss.network.TheabyssModVariables;
 import net.yezon.theabyss.platform.event.AbyssEventBus;
 import net.yezon.theabyss.platform.event.SubscribeEvent;
+import net.yezon.theabyss.platform.event.server.ServerStoppedEvent;
+import net.yezon.theabyss.platform.event.server.ServerStoppingEvent;
 import net.yezon.theabyss.platform.event.tick.ServerTickEvent;
 import net.yezon.theabyss.platform.registries.DeferredRegister;
 import net.yezon.theabyss.possession.PossessionData;
 import net.yezon.theabyss.world.features.StructureFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jspecify.annotations.Nullable;
 
 public final class TheabyssMod {
     public static final Logger LOGGER = LogManager.getLogger(TheabyssMod.class);
     public static final String MODID = "theabyss";
-    private static final Collection<SimpleEntry<Runnable, Integer>> workQueue = new ConcurrentLinkedQueue<>();
+    private static volatile @Nullable ServerWork activeWork;
+
+    private record ServerWork(MinecraftServer server, ConcurrentLinkedQueue<SimpleEntry<Runnable, Integer>> queue) {
+    }
 
     private TheabyssMod() {
     }
@@ -88,17 +94,39 @@ public final class TheabyssMod {
         return registers;
     }
 
+    public static void startServerWork(MinecraftServer server) {
+        activeWork = new ServerWork(server, new ConcurrentLinkedQueue<>());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        ServerWork work = activeWork;
+        if (work != null && work.server() == event.getServer()) {
+            activeWork = null;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        // Startup failures may bypass the normal stopping event.
+        activeWork = null;
+    }
+
     public static void queueServerWork(int tick, Runnable action) {
-        workQueue.add(new SimpleEntry<>(action, tick));
+        ServerWork work = activeWork;
+        if (work != null) {
+            work.queue().add(new SimpleEntry<>(action, tick));
+        }
     }
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
-        if (workQueue.isEmpty()) {
+        ServerWork session = activeWork;
+        if (session == null || session.server() != event.getServer() || session.queue().isEmpty()) {
             return;
         }
         List<Runnable> due = new ArrayList<>();
-        Iterator<SimpleEntry<Runnable, Integer>> iterator = workQueue.iterator();
+        Iterator<SimpleEntry<Runnable, Integer>> iterator = session.queue().iterator();
         while (iterator.hasNext()) {
             SimpleEntry<Runnable, Integer> work = iterator.next();
             int left = work.getValue() - 1;
@@ -110,6 +138,9 @@ public final class TheabyssMod {
             }
         }
         for (Runnable action : due) {
+            if (activeWork != session) {
+                return;
+            }
             try {
                 action.run();
             } catch (RuntimeException e) {

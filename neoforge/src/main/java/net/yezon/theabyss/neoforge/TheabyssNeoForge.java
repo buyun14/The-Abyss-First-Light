@@ -6,6 +6,8 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.yezon.theabyss.TheabyssMod;
 import net.yezon.theabyss.client.TheabyssClientSubscribers;
 import net.yezon.theabyss.configuration.ConfigConfiguration;
@@ -42,6 +44,7 @@ public final class TheabyssNeoForge {
         }
         NeoForgeRegistration.register(registers, bus, NeoForgeFluidTypes::register);
         bus.addListener(NeoForgeNetwork::onRegisterPayloads);
+        NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> TheabyssMod.startServerWork(event.getServer()));
         NeoForgeEventBridge.register(bus);
         NeoForgeEntityEvents.register(bus);
         NeoForgeLoaderHooks.registerEvents(bus);
