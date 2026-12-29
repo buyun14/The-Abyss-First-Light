@@ -22,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.yezon.theabyss.platform.Dist;
 import net.yezon.theabyss.platform.event.SubscribeEvent;
 import net.yezon.theabyss.platform.event.EventBusSubscriber;
+import net.yezon.theabyss.platform.client.event.ClientPlayerNetworkEvent;
 import net.yezon.theabyss.platform.client.event.ClientTickEvent;
 import net.yezon.theabyss.platform.client.event.InputEvent;
 import net.yezon.theabyss.platform.client.event.RenderFrameEvent;
@@ -35,8 +36,21 @@ public final class PossessionClient {
     private static final Identifier HEART_CONTAINER = Identifier.withDefaultNamespace("hud/heart/container");
     private static final Identifier HEART_FULL = Identifier.withDefaultNamespace("hud/heart/full");
     private static final Identifier HEART_HALF = Identifier.withDefaultNamespace("hud/heart/half");
+    private static int ownedCameraId = -1;
 
     private PossessionClient() {
+    }
+
+    static void trackOwnedCamera(Entity entity) {
+        ownedCameraId = entity != null ? entity.getId() : -1;
+    }
+
+    static void clearOwnedCamera() {
+        ownedCameraId = -1;
+    }
+
+    static boolean shouldRestoreCamera(int ownedId, int currentCameraId, boolean possessing, boolean cameraIsPlayer) {
+        return !possessing && !cameraIsPlayer && ownedId >= 0 && currentCameraId == ownedId;
     }
 
     public static void renderHostHealth(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
@@ -94,15 +108,24 @@ public final class PossessionClient {
                 PossessionCameraFlight.start(mc, wanted);
             } else {
                 mc.setCameraEntity(wanted);
+                trackOwnedCamera(wanted);
             }
-        } else if (wanted == null && camera != mc.player && camera != null && isOurOldMob(camera)) {
-            mc.setCameraEntity(mc.player);
+        } else if (wanted != null) {
+            trackOwnedCamera(wanted);
+        } else if (camera != null) {
+            if (shouldRestoreCamera(ownedCameraId, camera.getId(), false, camera instanceof Player)) {
+                clearOwnedCamera();
+                mc.setCameraEntity(mc.player);
+            } else if (ownedCameraId >= 0 && camera.getId() != ownedCameraId) {
+                clearOwnedCamera();
+            }
         }
     }
 
-    private static boolean isOurOldMob(Entity camera) {
-        Minecraft mc = Minecraft.getInstance();
-        return !mc.player.isSpectator() && camera instanceof LivingEntity && !(camera instanceof Player);
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        clearOwnedCamera();
+        PossessionCameraFlight.reset();
     }
 
     @SubscribeEvent

@@ -11,6 +11,11 @@ class ShaderBudgetTest {
         assertTrue(ShaderBudget.allowAmbientPostShader(false));
         assertFalse(ShaderBudget.allowAmbientPostShader(true));
 
+        assertFalse(ShaderBudget.suppressAmbientShaders(false, false));
+        assertTrue(ShaderBudget.suppressAmbientShaders(true, false));
+        assertTrue(ShaderBudget.suppressAmbientShaders(false, true));
+        assertTrue(ShaderBudget.suppressAmbientShaders(true, true));
+
         assertFalse(ShaderBudget.allowEffect(false, false));
         assertTrue(ShaderBudget.allowEffect(false, true));
         assertFalse(ShaderBudget.allowEffect(true, true));

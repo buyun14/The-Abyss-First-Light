@@ -213,29 +213,33 @@ public final class ScreenFx {
             }
         }
 
-        boolean reducedShaders = ConfigConfiguration.reducedShaders();
-        boolean fogOn = ShaderBudget.allowPostEffect(FOG_EFFECT, reducedShaders) && volumetricFog(mc) && !fogSuppressed.getAsBoolean();
-        boolean lightOn = ShaderBudget.allowPostEffect(LIGHT_ENGINE_EFFECT, reducedShaders) && ColoredLight.active();
-        boolean magicOn = ShaderBudget.allowPostEffect(MagicLights.EFFECT, reducedShaders) && MagicLights.active();
-        boolean gradeOn = ShaderBudget.allowPostEffect(ABYSS_GRADE_EFFECT, reducedShaders) && abyssGrading(mc);
-        boolean timeOn = ShaderBudget.allowPostEffect(TIME_STOP_EFFECT, reducedShaders) && net.yezon.theabyss.timestop.client.TimeStopClient.active();
-        boolean astralOn = ShaderBudget.allowPostEffect(ASTRAL_EFFECT, reducedShaders) && (astral > 0.0F || astralFlash > 0.0F);
-        boolean dreamOn = ShaderBudget.allowPostEffect(DREAMSHIFT_EFFECT, reducedShaders) && shift > 0.0F;
-        boolean pocketOn = ShaderBudget.allowPostEffect(POCKET_FOLD_EFFECT, reducedShaders) && fold > 0.0F;
-        boolean riftOn = ShaderBudget.allowPostEffect(RIFT_EFFECT, reducedShaders) && net.yezon.theabyss.rift.RiftOfSins.isRift(mc.level);
-        boolean riftShiftOn = ShaderBudget.allowPostEffect(RIFT_SHIFT_EFFECT, reducedShaders) && riftShift > 0.0F;
-        boolean fearOn = ShaderBudget.allowPostEffect(FEAR_EFFECT, reducedShaders)
+        boolean externalCamera = mc.getCameraEntity() != null
+            && mc.getCameraEntity() != mc.player
+            && !net.yezon.theabyss.possession.PossessionData.of(mc.player).active()
+            && !net.yezon.theabyss.possession.client.PossessionCameraFlight.flying();
+        boolean suppressAmbient = ShaderBudget.suppressAmbientShaders(ConfigConfiguration.reducedShaders(), externalCamera);
+        boolean fogOn = ShaderBudget.allowPostEffect(FOG_EFFECT, suppressAmbient) && volumetricFog(mc, suppressAmbient) && !fogSuppressed.getAsBoolean();
+        boolean lightOn = ShaderBudget.allowPostEffect(LIGHT_ENGINE_EFFECT, suppressAmbient) && ColoredLight.active();
+        boolean magicOn = ShaderBudget.allowPostEffect(MagicLights.EFFECT, suppressAmbient) && MagicLights.active();
+        boolean gradeOn = ShaderBudget.allowPostEffect(ABYSS_GRADE_EFFECT, suppressAmbient) && abyssGrading(mc, suppressAmbient);
+        boolean timeOn = ShaderBudget.allowPostEffect(TIME_STOP_EFFECT, suppressAmbient) && net.yezon.theabyss.timestop.client.TimeStopClient.active();
+        boolean astralOn = ShaderBudget.allowPostEffect(ASTRAL_EFFECT, suppressAmbient) && (astral > 0.0F || astralFlash > 0.0F);
+        boolean dreamOn = ShaderBudget.allowPostEffect(DREAMSHIFT_EFFECT, suppressAmbient) && shift > 0.0F;
+        boolean pocketOn = ShaderBudget.allowPostEffect(POCKET_FOLD_EFFECT, suppressAmbient) && fold > 0.0F;
+        boolean riftOn = ShaderBudget.allowPostEffect(RIFT_EFFECT, suppressAmbient) && net.yezon.theabyss.rift.RiftOfSins.isRift(mc.level);
+        boolean riftShiftOn = ShaderBudget.allowPostEffect(RIFT_SHIFT_EFFECT, suppressAmbient) && riftShift > 0.0F;
+        boolean fearOn = ShaderBudget.allowPostEffect(FEAR_EFFECT, suppressAmbient)
             && (FearClient.intensity() > 0.001F || FearClient.flash() > 0.01F || ShadowVeilClient.strength() > 0.001F);
-        boolean wraithOn = ShaderBudget.allowPostEffect(WRAITH_EFFECT, reducedShaders)
+        boolean wraithOn = ShaderBudget.allowPostEffect(WRAITH_EFFECT, suppressAmbient)
             && (net.yezon.theabyss.client.skill.WraithClient.intensity() > 0.001F || net.yezon.theabyss.client.skill.WraithClient.pulse() > 0.001F);
-        boolean echoOn = ShaderBudget.allowPostEffect(ECHO_VISION_EFFECT, reducedShaders) && EchoVisionClient.shaderOn();
-        boolean overgrowthOn = ShaderBudget.allowPostEffect(OVERGROWTH_EFFECT, reducedShaders)
+        boolean echoOn = ShaderBudget.allowPostEffect(ECHO_VISION_EFFECT, suppressAmbient) && EchoVisionClient.shaderOn();
+        boolean overgrowthOn = ShaderBudget.allowPostEffect(OVERGROWTH_EFFECT, suppressAmbient)
             && (OvergrowthClient.stage() > 0.001F || OvergrowthClient.collapse() > 0.0F);
-        boolean afterlifeOn = ShaderBudget.allowPostEffect(AFTERLIFE_EFFECT, reducedShaders) && AfterLifeClient.active();
-        boolean impactOn = ShaderBudget.allowPostEffect(IMPACT_EFFECT, reducedShaders) && ImpactFrame.strength() > 0.0F;
-        boolean stormOn = ShaderBudget.allowPostEffect(STORM_EFFECT, reducedShaders) && (NightbladeStormClient.active() || NightbladeArenaClient.active());
-        boolean ringOn = ShaderBudget.allowPostEffect(RING_FX_EFFECT, reducedShaders) && RingFxClient.active();
-        boolean presenceOn = ShaderBudget.allowPostEffect(PRESENCE_EFFECT, reducedShaders)
+        boolean afterlifeOn = ShaderBudget.allowPostEffect(AFTERLIFE_EFFECT, suppressAmbient) && AfterLifeClient.active();
+        boolean impactOn = ShaderBudget.allowPostEffect(IMPACT_EFFECT, suppressAmbient) && ImpactFrame.strength() > 0.0F;
+        boolean stormOn = ShaderBudget.allowPostEffect(STORM_EFFECT, suppressAmbient) && (NightbladeStormClient.active() || NightbladeArenaClient.active());
+        boolean ringOn = ShaderBudget.allowPostEffect(RING_FX_EFFECT, suppressAmbient) && RingFxClient.active();
+        boolean presenceOn = ShaderBudget.allowPostEffect(PRESENCE_EFFECT, suppressAmbient)
             && (NightbladeAtmosphere.presence() > 0.005F || NightbladeAtmosphere.ripple() > 0.0F);
         anyActive = fogOn || lightOn || magicOn || gradeOn || timeOn || astralOn || dreamOn || pocketOn || riftOn || riftShiftOn
             || fearOn || wraithOn || echoOn || overgrowthOn || afterlifeOn || impactOn || stormOn || ringOn || presenceOn;
@@ -303,8 +307,8 @@ public final class ScreenFx {
         fogSuppressed = suppressed;
     }
 
-    private static boolean volumetricFog(Minecraft mc) {
-        if (!ShaderBudget.allowAmbientPostShader(ConfigConfiguration.reducedShaders())) {
+    private static boolean volumetricFog(Minecraft mc, boolean suppressAmbient) {
+        if (!ShaderBudget.allowAmbientPostShader(suppressAmbient)) {
             return false;
         }
         boolean enabled;
@@ -450,8 +454,8 @@ public final class ScreenFx {
         }
     }
 
-    private static boolean abyssGrading(Minecraft mc) {
-        return ShaderBudget.allowAmbientPostShader(ConfigConfiguration.reducedShaders())
+    private static boolean abyssGrading(Minecraft mc, boolean suppressAmbient) {
+        return ShaderBudget.allowAmbientPostShader(suppressAmbient)
             && mc.level != null && mc.level.dimension().identifier().toString().equals("theabyss:the_abyss")
             && (configInt(ConfigConfiguration.ABYSS_HUE) != 0 || configInt(ConfigConfiguration.ABYSS_SATURATION) != 0
                 || configInt(ConfigConfiguration.ABYSS_LIGHTNESS) != 0);

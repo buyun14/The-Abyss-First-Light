@@ -22,6 +22,10 @@ public final class ShaderBudget {
         return !reducedShaders;
     }
 
+    public static boolean suppressAmbientShaders(boolean reducedShaders, boolean externalCamera) {
+        return reducedShaders || externalCamera;
+    }
+
     public static boolean allowEffect(boolean reducedShaders, boolean configured) {
         return !reducedShaders && configured;
     }

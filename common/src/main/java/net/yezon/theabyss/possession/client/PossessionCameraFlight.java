@@ -63,12 +63,25 @@ public final class PossessionCameraFlight {
         place(mc, mob, 0.0F, 1.0F);
         eye.setOldPosAndRot();
         mc.setCameraEntity(eye);
+        PossessionClient.trackOwnedCamera(eye);
     }
 
     static void stop(Minecraft mc, Entity next) {
         eye = null;
         targetId = -1;
         mc.setCameraEntity(next);
+        if (next == mc.player) {
+            PossessionClient.clearOwnedCamera();
+        } else {
+            PossessionClient.trackOwnedCamera(next);
+        }
+    }
+
+    static void reset() {
+        eye = null;
+        targetId = -1;
+        flownTo = -1;
+        lastFreeEye = null;
     }
 
     private static float progress() {
