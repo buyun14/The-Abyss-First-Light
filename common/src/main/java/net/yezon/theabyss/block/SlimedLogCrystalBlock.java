@@ -1,11 +1,8 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,14 +18,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.redstone.Orientation;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.yezon.theabyss.block.hooks.ClimbableBlock;
 import net.yezon.theabyss.block.hooks.FlammableBlock;
 import net.yezon.theabyss.events.BreakVinesEvents;
-import net.yezon.theabyss.init.TheabyssModItems;
 import org.jspecify.annotations.Nullable;
 
 public class SlimedLogCrystalBlock extends Block implements FlammableBlock, ClimbableBlock {
@@ -99,11 +94,6 @@ public class SlimedLogCrystalBlock extends Block implements FlammableBlock, Clim
         return true;
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        List<ItemStack> dropsOriginal = super.getDrops(state, builder);
-        return !dropsOriginal.isEmpty() ? dropsOriginal : Collections.singletonList(new ItemStack(TheabyssModItems.NODE_SHARD.get(), 3));
-    }
 
     @Override
     protected void neighborChanged(BlockState blockstate, Level world, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean moving) {

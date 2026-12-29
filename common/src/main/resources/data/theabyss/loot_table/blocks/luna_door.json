@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "theabyss:luna_door",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "theabyss:luna_door"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "theabyss:blocks/luna_door"
+}

@@ -1,9 +1,6 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.DoublePlantBlock;
@@ -14,9 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yezon.theabyss.init.TheabyssModBlocks;
-import net.yezon.theabyss.init.TheabyssModItems;
 
 public class LoranFlowerBlock extends DoublePlantBlock {
     public LoranFlowerBlock(BlockBehaviour.Properties properties) {
@@ -34,15 +29,6 @@ public class LoranFlowerBlock extends DoublePlantBlock {
         );
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        if (state.getValue(HALF) != DoubleBlockHalf.LOWER) {
-            return Collections.emptyList();
-        }
-
-        List<ItemStack> dropsOriginal = super.getDrops(state, builder);
-        return !dropsOriginal.isEmpty() ? dropsOriginal : Collections.singletonList(new ItemStack(TheabyssModItems.LORAN.get(), builder.getLevel().getRandom().nextIntBetweenInclusive(1, 2)));
-    }
 
     @Override
     protected boolean mayPlaceOn(BlockState groundState, BlockGetter worldIn, BlockPos pos) {

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "theabyss:old_exolius_plant",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "theabyss:old_exolius_plant"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "theabyss:blocks/old_exolius_plant"
+}

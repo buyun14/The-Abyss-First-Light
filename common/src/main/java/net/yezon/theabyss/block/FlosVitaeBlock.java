@@ -1,7 +1,5 @@
 package net.yezon.theabyss.block;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -22,10 +20,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour.OffsetType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yezon.theabyss.platform.common.CommonHooks;
 import net.yezon.theabyss.events.HealFlowerEffectEvents;
-import net.yezon.theabyss.init.TheabyssModItems;
 
 public class FlosVitaeBlock extends SugarCaneBlock implements HoverTextBlock {
     public FlosVitaeBlock(BlockBehaviour.Properties properties) {
@@ -48,11 +44,6 @@ public class FlosVitaeBlock extends SugarCaneBlock implements HoverTextBlock {
         tooltip.accept(Component.translatable("tooltip.theabyss.plant_cures"));
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        List<ItemStack> dropsOriginal = super.getDrops(state, builder);
-        return !dropsOriginal.isEmpty() ? dropsOriginal : Collections.singletonList(new ItemStack(TheabyssModItems.VITAE_DUST.get()));
-    }
 
     @Override
     protected void randomTick(BlockState blockstate, ServerLevel world, BlockPos blockpos, RandomSource random) {
