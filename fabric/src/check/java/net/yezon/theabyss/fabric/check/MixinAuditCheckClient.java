@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.yezon.theabyss.client.debug.DebugClientCommands;
 import net.yezon.theabyss.client.debug.OreHighlighter;
 import net.yezon.theabyss.client.fx.ScreenFx;
+import net.yezon.theabyss.devtest.RegistryAliasCheck;
 import net.yezon.theabyss.platform.event.AbyssEventBus;
 
 public final class MixinAuditCheckClient implements ClientModInitializer {
@@ -17,6 +18,7 @@ public final class MixinAuditCheckClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        RegistryAliasCheck.verify();
         AbyssEventBus.register(DebugClientCommands.class);
         AbyssEventBus.register(OreHighlighter.class);
         ScreenFx.setFogSuppression(OreHighlighter::active);

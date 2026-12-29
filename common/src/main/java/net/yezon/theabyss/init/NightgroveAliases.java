@@ -16,7 +16,13 @@ public final class NightgroveAliases {
     public static void register() {
         for (String name : BLOCKS) {
             alias(TheabyssModBlocks.REGISTRY, "jungle_" + name, "nightgrove_" + name);
-            alias(TheabyssModItems.REGISTRY, "jungle_" + name, "nightgrove_" + name);
+            // Standing and wall variants share the same inventory item.
+            String item = switch (name) {
+                case "wall_sign" -> "sign";
+                case "wall_hanging_sign" -> "hanging_sign";
+                default -> name;
+            };
+            alias(TheabyssModItems.REGISTRY, "jungle_" + name, "nightgrove_" + item);
         }
         for (String name : new String[] {"stripped_%s_log", "tall_%s_grass"}) {
             alias(TheabyssModBlocks.REGISTRY, String.format(name, "jungle"), String.format(name, "nightgrove"));

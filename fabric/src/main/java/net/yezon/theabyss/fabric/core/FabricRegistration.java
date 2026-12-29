@@ -43,6 +43,7 @@ public final class FabricRegistration {
 
     private static void registerAll(Registry<Object> registry, DeferredRegister<Object> register) {
         register.getFactories().forEach((holder, factory) -> Registry.register(registry, holder.getKey(), factory.apply(holder.getId())));
+        register.getAliases().forEach(registry::addAlias);
         register.markRegistered();
     }
 }

@@ -5,7 +5,7 @@
   "name": "The Abyss check",
   "environment": "*",
   "entrypoints": {
-    "main": ["net.yezon.theabyss.fabric.check.MixinAuditCheck"],
+    "server": ["net.yezon.theabyss.fabric.check.MixinAuditCheck"],
     "client": ["net.yezon.theabyss.fabric.check.MixinAuditCheckClient"]
   },
   "depends": {
